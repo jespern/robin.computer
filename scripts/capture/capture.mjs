@@ -86,22 +86,21 @@ try {
   await frame();await shot('graph-'+name);
  }
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
- assert.equal((await fetch(base+'/fixture/gallery',{method:'POST'})).status,204);
- for(const [name,width,height,mobile] of [['detail',760,1000,false],['phone',393,1100,true]]){
-  await open(width,height,mobile,5);
-  const cards=['travel','weather','reminder','memory','call'];
-  for(let i=0;i<cards.length;i++){
-   await evaluate(`document.querySelectorAll('.transcript .source-card')[${i}].scrollIntoView({block:'center',behavior:'instant'})`);await frame();
-   const clip=await evaluate(`(()=>{const r=document.querySelectorAll('.transcript .source-card')[${i}].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
-   assert.ok(clip.width>200 && clip.height>50 && clip.y>=0 && clip.y+clip.height<=height,'card outside viewport');
-   // Screenshot and geometry refer to the unchanged layout viewport.
+ assert.equal((await fetch(base+'/fixture/scenarios',{method:'POST'})).status,204);
+ const scenarios=JSON.parse(await (await import('node:fs/promises')).readFile(process.env.ROBIN_SITE_SCENARIOS,'utf8'));
+ for(const [name,width,height,mobile] of [['detail',760,1100,false],['phone',393,1300,true]]){
+  await open(width,height,mobile,8);
+  for(let i=0;i<scenarios.length;i++){
+   await evaluate(`document.querySelectorAll('.transcript .notice-card')[${i}].scrollIntoView({block:'center',behavior:'instant'})`);await frame();
+   const clip=await evaluate(`(()=>{const r=document.querySelectorAll('.transcript .notice-card')[${i}].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
+   assert.ok(clip.width>200 && clip.height>50 && clip.y>=0 && clip.y+clip.height<=height);
    const r=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,clip});
-   await writeFile(join(out,'card-'+cards[i]+'-'+name+'.png'),Buffer.from(r.data,'base64'));
+   await writeFile(join(out,'scenario-'+scenarios[i].id+'-'+name+'.png'),Buffer.from(r.data,'base64'));
   }
  }
  assert.deepEqual(errors,[]);
  assert.equal(requests.some(url=>/^https?:/.test(url)&&new URL(url).origin!==base),false,'app requested a remote resource');
- await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:dimensions,graph:'actual GraphService response, real store traversal with You at centre',cards:['proactive travel finding','weather','reminder','memory proposal','call proposal'],externalRequests:0},null,2)+'\n');
+ await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:dimensions,graph:'actual GraphService response, real store traversal with You at centre',scenarios:scenarios.map(s=>s.id),externalRequests:0},null,2)+'\n');
  console.log('Actual UI captured: desktop/phone navigation, composer and five real card components; synthetic DB only, no remote page requests.');
 }finally{
  if(command)await command('Browser.close').catch(()=>{});

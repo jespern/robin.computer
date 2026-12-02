@@ -10,6 +10,7 @@ import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const examples=JSON.parse(await readFile(join(root,'scripts/capture/scenarios.json'),'utf8')).map(s=>s.id);
 const chrome = process.env.ROBIN_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const artifacts = resolve(process.env.ROBIN_SCREENSHOTS || join(tmpdir(), 'robin-landing-screenshots'));
 const profile = await mkdtemp(join(tmpdir(), 'robin-landing-chrome-'));
@@ -119,25 +120,25 @@ try {
       assert.equal(await evaluate(`Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>a.hash===''||!!document.getElementById(a.hash.slice(1)))`),true,`${path}: broken section anchor`);
       assert.deepEqual(await evaluate(contrastCheck),[],`${path}: contrast below WCAG AA at ${width}px`);
       if(path==='/'){
-        for(const name of ['reminder','memory','call','weather']){
+        for(const name of [...examples.slice(1),examples[0]]){
           await tap(`[data-panel="${name}"]`,mobile);
           assert.equal(await evaluate(`document.querySelector('[role="tab"][aria-selected="true"]').dataset.panel`),name);
           assert.equal(await evaluate(`document.querySelectorAll('[role="tabpanel"]:not([hidden])').length`),1);
           assert.equal(await evaluate(`document.getElementById('panel-${name}').hidden`),false);
         }
-        await key('ArrowRight');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'reminder','arrow key did not move tabs');
-        assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'reminder');
-        await key('End');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'call');
-        await tap('[data-step="1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'weather','Next did not wrap');
-        await tap('[data-step="-1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'call','Previous did not wrap');
+        await key('ArrowRight');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'suppliers','arrow key did not move tabs');
+        assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'suppliers');
+        await key('End');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'warranty');
+        await tap('[data-step="1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'trip','Next did not wrap');
+        await tap('[data-step="-1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'warranty','Previous did not wrap');
         assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'manual interaction did not pause');
         if(mobile){
-          await tap('[data-panel="weather"]',true);
+          await tap('[data-panel="trip"]',true);
           const point=await evaluate(`(()=>{const r=document.querySelector('.gallery-stage').getBoundingClientRect();return{x:r.x+r.width*.8,y:r.y+70,end:r.x+r.width*.2}})()`);
           await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
           await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.end,y:point.y}]});
           await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-          await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel==='reminder'`);
+          await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel==='suppliers'`);
         }
         await tap('.gallery-play',mobile);
         await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
@@ -158,9 +159,9 @@ try {
         await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel!==${JSON.stringify(before)}`);
         await tap('.gallery-play',mobile);
         assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'Pause did not stop cycling');
-        await tap('[data-panel="weather"]',mobile);
+        await tap('[data-panel="trip"]',mobile);
         if([390,1440].includes(width)){
-          for(const name of ['weather','reminder','memory','call']){
+          for(const name of examples){
             await tap(`[data-panel="${name}"]`,mobile);
             await evaluate(`document.querySelector('[data-gallery]').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
             const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-gallery-${name}.png`),Buffer.from(shot.data,'base64'));
@@ -203,7 +204,7 @@ try {
     await navigate(path);
     assert.equal(await evaluate(`document.querySelector('h1').textContent.trim().length>0`),true,'not readable without JS');
     assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display!=='none'`),true,'navigation hidden without JS');
-    if(path==='/')assert.equal(await evaluate(`getComputedStyle(document.getElementById('panel-call')).display!=='none'`),true,'card examples hidden without JS');
+    if(path==='/')assert.equal(await evaluate(`getComputedStyle(document.getElementById('panel-warranty')).display!=='none'`),true,'card examples hidden without JS');
   }
   await call('Emulation.setScriptExecutionDisabled',{value:false});
   await navigate('/');

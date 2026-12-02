@@ -111,3 +111,20 @@ Reduced motion is enabled for this capture so the view is shown after its
 nodes reach their layout. The graph copy describes existing record and
 relationship types; it does not claim that every retained record is already
 correctly linked or that similarity search is the graph.
+
+## Selected scenario showcase
+
+Owner selection: 1, 2, 3, 4, 5, 7, 8, 9. These cover trip preparation,
+calling businesses, parcel correlation, agreements across channels,
+completed work, project catch-up, calendar feasibility and warranty
+preparation. The renewal/deadline example was not selected. Weather,
+reminders and saving a fact no longer lead the showcase.
+
+Each panel combines a real NoticeCard capture with a concrete description
+of the workflow. All records, prices, terms, traffic estimates, replies
+and outcomes are synthetic illustrations, not measurements or customer
+claims. In particular these captures do not establish that an autonomous
+model ran the whole workflow. The existing status and travel-preview
+labels retain the boundary for parked flight monitoring and background
+research. Public positioning now addresses future customers, with early
+access to follow, without claiming public availability today.

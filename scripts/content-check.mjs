@@ -43,7 +43,7 @@ for(const [path,meta] of Object.entries(provenance.images)){
  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],meta.pixels,'wrong capture dimensions: '+path);
 }
 assert.doesNotMatch(home,/class="app-composer"|Product illustration/,'approximate app UI survived');
-assert.equal((home.match(/class="gallery-panel"/g)||[]).length,4);
+assert.equal((home.match(/class="gallery-panel"/g)||[]).length,8);
 for(const [path,html] of [['index.html',home],['architecture/index.html',architecture],['addons/index.html',await readFile(resolve(root,'addons/index.html'),'utf8')]]){
  assert.doesNotMatch(html,/robin\.noehr|rails\.|victory|incus|172\.16\.|localhost/,'private deployment detail in '+path);
  assert.doesNotMatch(html,/<(?:script|link)[^>]+(?:src|href)=["']https?:/,'external runtime asset in '+path);

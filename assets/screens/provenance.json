@@ -115,6 +115,128 @@
         1440,
         440
       ]
+    },
+    "scenario-agreements-detail.png": {
+      "sha256": "423920aa264f1549b30cb2daa6080f1ad847b9c6bb61fe89730724e5ed5ce762",
+      "pixels": [
+        684,
+        204
+      ]
+    },
+    "scenario-agreements-phone.png": {
+      "sha256": "af9ecec6b4022caab9f71f52753aa5299def2e8f9096763b52445ef8737286c6",
+      "pixels": [
+        361,
+        303
+      ]
+    },
+    "scenario-calendar-detail.png": {
+      "sha256": "90eb5b398e5315e09a590342fb0c81cec45901f0e9cf191fb1ea437f84a3f879",
+      "pixels": [
+        684,
+        227
+      ]
+    },
+    "scenario-calendar-phone.png": {
+      "sha256": "11438bce35ff5146229b597b3074ca26b22cd81ed3a0a04f215da7e32179033d",
+      "pixels": [
+        361,
+        303
+      ]
+    },
+    "scenario-catchup-detail.png": {
+      "sha256": "b968d49c32d87c236cc1aae973efb0a34fe346610bbce038bed5ebc6401b6f46",
+      "pixels": [
+        684,
+        227
+      ]
+    },
+    "scenario-catchup-phone.png": {
+      "sha256": "53d19a062ff3c9682848272a328b5c7bb55d577627ab3c503c89a5eb0fa93b63",
+      "pixels": [
+        361,
+        303
+      ]
+    },
+    "scenario-completed-detail.png": {
+      "sha256": "a2d92bdce7d0ca0350ac0edd7dc5e352cc9e1384e8209cb32697664ca0abc15b",
+      "pixels": [
+        684,
+        204
+      ]
+    },
+    "scenario-completed-phone.png": {
+      "sha256": "0ce621ca1bbadcd00213963dc94a99cf2e0763b5b4f55d905714df3e04cba352",
+      "pixels": [
+        361,
+        282
+      ]
+    },
+    "scenario-parcels-detail.png": {
+      "sha256": "59257bcee8000ce3760ac25f546fe3b5dbc21a4bdb0ef051943e708fcc97c16f",
+      "pixels": [
+        684,
+        204
+      ]
+    },
+    "scenario-parcels-phone.png": {
+      "sha256": "8e4f274ba2e2578ef5909f372436ff37b5b6aaf2beec138acc194c0aece332ad",
+      "pixels": [
+        361,
+        282
+      ]
+    },
+    "scenario-suppliers-detail.png": {
+      "sha256": "607563574123112c41f29ca80e21b4bc65fa538136fce156a3c2d1486dfea982",
+      "pixels": [
+        684,
+        227
+      ]
+    },
+    "scenario-suppliers-phone.png": {
+      "sha256": "5fbcc16b54e2b7ec7317204ecd3c914ef7204171fa5cc7278073c1ee29d5f5aa",
+      "pixels": [
+        361,
+        305
+      ]
+    },
+    "scenario-trip-detail.png": {
+      "sha256": "a7b4380041ecf4f7b2b19be3fcf96e2954623b830f2e79f9623be45a48a7a278",
+      "pixels": [
+        684,
+        227
+      ]
+    },
+    "scenario-trip-phone.png": {
+      "sha256": "65dba9eb38b20d4c49e05db674b0b53aa70e7fff716af9185d9a2f02e68096ef",
+      "pixels": [
+        361,
+        326
+      ]
+    },
+    "scenario-warranty-detail.png": {
+      "sha256": "bffa4d6d20c6dcb7af2f5b65b9b3543ecb9bef3e76ac5d889d97a8e8a886f315",
+      "pixels": [
+        684,
+        227
+      ]
+    },
+    "scenario-warranty-phone.png": {
+      "sha256": "dcb2ad01ae3f8a5d2c7d3bfdbc9c8060ba122186bda7116706c26c1959438648",
+      "pixels": [
+        361,
+        329
+      ]
     }
-  }
+  },
+  "scenarios": [
+    "trip",
+    "suppliers",
+    "parcels",
+    "agreements",
+    "completed",
+    "catchup",
+    "calendar",
+    "warranty"
+  ]
 }

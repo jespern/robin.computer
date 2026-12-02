@@ -29,6 +29,7 @@ ROBIN_TEST_CPUS=2 GOMAXPROCS=2 GOFLAGS='-mod=vendor -p=2' \
 ROBIN_CHROME=/path/to/chrome \
 ROBIN_SITE_CAPTURE_SCRIPT=/path/to/site/scripts/capture/capture.mjs \
 ROBIN_SITE_CAPTURE_OUT=/tmp/robin-actual-ui \
+ROBIN_SITE_SCENARIOS=/path/to/site/scripts/capture/scenarios.json \
 nice -n 10 scripts/with-test-postgres.sh \
   go test -count=1 -v -run '^TestPublicSiteCapture$' ./internal/api
 ```
@@ -56,3 +57,9 @@ fixture gate writes refused.
 The Graph view uses real source records and the real GraphService traversal,
 with You as the existing owner node. Its captures use reduced motion to show
 the settled layout. There are no fake graph responses or edited graph nodes.
+
+The selected eight scenario cards are seeded from scenarios.json through
+PutNotice, then captured from the real NoticeCard component at desktop and
+phone widths. They illustrate workflows; no model, research, call or
+external action executes to produce a sample. The initial unsolicited
+travel card and graph captures remain separate from this scenario gallery.

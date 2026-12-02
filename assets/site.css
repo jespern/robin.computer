@@ -208,3 +208,8 @@ h3 { font-size:1.25rem;line-height:1.35;letter-spacing:-.02em; }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; }*,*::before,*::after { animation:none!important;transition:none!important; } }
 html:not(.js) .gallery-panel[hidden] { display:grid!important; }
 html:not(.js) .gallery-tabs,html:not(.js) .gallery-bottom { display:none; }
+
+.gallery-tabs { gap:8px;flex:1;justify-content:space-between; }
+.gallery-toolbar { align-items:start; }
+@media(max-width:800px) { .gallery-tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0; }.gallery-tabs button { font-size:.875rem;min-height:44px;padding:8px 3px; }.gallery-play { margin-top:4px; } }
+@media(max-width:360px) { .gallery-tabs button { font-size:.8125rem; } }

@@ -10,7 +10,7 @@ The current product app icon and locally stored provider marks are reused.
 
 - `/`: current product, an unsolicited travel-workflow preview in the actual Chat interface, a
   real Graph view centred on You, a gallery
-  of real Weather/Reminder/Memory/Call cards with synthetic data, sources,
+  of real eight advanced scenario cards with synthetic data, sources,
   follow-through, permissions and explicit implementation status.
 - `/architecture/`: processes, Postgres state/graph/search, model boundaries,
   approvals, event-driven work, recovery and external services.

@@ -154,6 +154,26 @@ func TestPublicSiteCapture(t *testing.T) {
 			return
 		}
 
+		if r.URL.Path == "/fixture/scenarios" && r.Method == "POST" {
+			var samples []struct{ Title, Body, Detail, Kind, Action string }
+			raw, e := os.ReadFile(os.Getenv("ROBIN_SITE_SCENARIOS"))
+			if e == nil {
+				e = json.Unmarshal(raw, &samples)
+			}
+			if e != nil || len(samples) != 8 {
+				http.Error(w, "scenario fixture input", 500)
+				return
+			}
+			for i, sample := range samples[1:] {
+				e = db.PutNotice(ctx, &v1.Notice{Id: uid(200 + i), Source: "finding", SourceRef: uid(200 + i), CardKind: sample.Kind, Tier: v1.Tier_TIER_BATCH, OwnerAttention: true, Title: sample.Title, Body: sample.Body, Detail: sample.Detail, Link: "/?view=inbox", Links: []*v1.NoticeLink{{Label: sample.Action, Link: "/?view=inbox"}}, CreatedAt: timestamppb.New(now.Add(-9*time.Minute + time.Duration(i)*time.Second))}, now)
+				if e != nil {
+					http.Error(w, "scenario seed", 500)
+					return
+				}
+			}
+			w.WriteHeader(204)
+			return
+		}
 		// Read-only, test-local gate rendering. No gate/actuator is connected.
 		if strings.HasPrefix(r.URL.Path, "/gate/") {
 			if r.Method != "GET" {

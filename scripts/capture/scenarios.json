@@ -1,0 +1,90 @@
+[
+  {
+    "id": "trip",
+    "label": "Travel",
+    "heading": "Get the trip ready before departure",
+    "description": "Connect the itinerary, documents and entry requirements, then bring the owner a specific problem and an offer to handle the next step.",
+    "title": "Renew your passport before your Australia trip",
+    "body": "Your 18 March departure includes a hotel night in Singapore. I checked its entry rules: six months’ passport validity is required. Yours expires on 14 June.",
+    "detail": "I can call your consulate to arrange renewal. About 25 min by car; allow 40 min in morning traffic.",
+    "kind": "travel",
+    "action": "Review the call"
+  },
+  {
+    "id": "suppliers",
+    "label": "Calls",
+    "heading": "Find someone who can actually help",
+    "description": "Research suitable businesses, ask the questions on an approved call brief and compare their answers, availability and travel time.",
+    "title": "Two shops have the replacement pump",
+    "body": "I called the three shops you approved. Example Repairs has it for £68 and can fit it Friday; Northwind Parts has it for £54, collection only.",
+    "detail": "Example Repairs is a 20-minute drive. Both quotes include tax; neither includes an order or reservation.",
+    "kind": "call",
+    "action": "Compare the answers"
+  },
+  {
+    "id": "parcels",
+    "label": "Parcels",
+    "heading": "Know what’s in the parcel",
+    "description": "Match the carrier’s message to the tracking record and order email so a delivery update comes with the items and any action needed.",
+    "title": "Your desk lamp is arriving today",
+    "body": "The carrier’s WhatsApp update matches the tracking number on your Alder & Oak order. It is the desk lamp, rather than the side table, which ships separately.",
+    "detail": "Delivery window: 14:00–17:00. The carrier says a signature is required.",
+    "kind": "shipment",
+    "action": "Open the order"
+  },
+  {
+    "id": "agreements",
+    "label": "Terms",
+    "heading": "Keep the agreement together as it changes",
+    "description": "Follow a decision from the original email through a revised quote, a WhatsApp confirmation and the final document, with the evidence attached.",
+    "title": "The studio quote is £2,400, including installation",
+    "body": "The original email quoted £2,700. Morgan reduced it in WhatsApp on Tuesday, and the revised PDF confirms £2,400 with installation included.",
+    "detail": "The delivery date is still unconfirmed; I have kept that question open on the studio matter.",
+    "kind": "matter",
+    "action": "Read the agreement"
+  },
+  {
+    "id": "completed",
+    "label": "Loose ends",
+    "heading": "Recognise when the work is already done",
+    "description": "Look across subjects and channels for the answer or completed action, then bring back the evidence so an outstanding item can be settled.",
+    "title": "The signed agreement has already been sent",
+    "body": "The request is in the solicitor’s original thread. You sent the signed PDF in a separate email yesterday, and they acknowledged it this morning.",
+    "detail": "I found the sent attachment and their reply. Shall we close the outstanding item?",
+    "kind": "loop",
+    "action": "Review the evidence"
+  },
+  {
+    "id": "catchup",
+    "label": "Projects",
+    "heading": "Catch up on the work that moved while you were away",
+    "description": "Read the project’s conversations, documents and meetings to recover decisions, changed plans, unanswered questions and people waiting on you.",
+    "title": "The studio refit moved forward while you were away",
+    "body": "Installation moved to Friday, the revised quote was accepted, and the lamp is arriving today. Morgan still needs the wall measurements.",
+    "detail": "The project brief links each change to its source. One question is waiting on you; the earlier delivery issue is resolved.",
+    "kind": "matter",
+    "action": "Open the project brief"
+  },
+  {
+    "id": "calendar",
+    "label": "Your day",
+    "heading": "Check whether the day actually works",
+    "description": "Bring calendars together, recognise copied events and account for the journey between appointments before offering a workable alternative.",
+    "title": "Your 10:30 appointment needs a different slot",
+    "body": "The meeting before it ends at 10:00. The drive is usually 45 minutes at that time, so the current plan leaves you arriving late.",
+    "detail": "The same meeting appears in two accounts; I counted it once. There is room after 11:30, or on Thursday morning.",
+    "kind": "calendar",
+    "action": "Review the day"
+  },
+  {
+    "id": "warranty",
+    "label": "Warranty",
+    "heading": "Prepare the case before contacting support",
+    "description": "Gather the purchase, invoice, delivery date and earlier correspondence, check the terms and prepare an approved call with the relevant details.",
+    "title": "I have the paperwork for the repair call",
+    "body": "The headphones were delivered eight months ago. The invoice, serial number and earlier support conversation are together; the warranty document lists two years of cover.",
+    "detail": "I can call the retailer to ask about a repair and collection. The brief includes the fault and purchase details, with no paid work authorised.",
+    "kind": "call",
+    "action": "Review the call"
+  }
+]

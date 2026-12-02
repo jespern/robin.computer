@@ -1,0 +1,98 @@
+{
+  "source": "Robin SPA",
+  "commit": "4dd85346",
+  "data": "fresh throwaway Postgres, synthetic only",
+  "styles": "unmodified production app CSS",
+  "views": [
+    "desktop 1440\u00d7640",
+    "phone 393\u00d7720",
+    "card crops at 760px and 393px"
+  ],
+  "cards": [
+    "parcel source",
+    "weather",
+    "reminder",
+    "memory proposal",
+    "call proposal"
+  ],
+  "externalRequests": 0,
+  "images": {
+    "card-call-detail.png": {
+      "sha256": "aacd283e66c480f1ff1129995b3f96b78a8d05be7eca03bb7d338a63b9e1950a",
+      "pixels": [
+        684,
+        270
+      ]
+    },
+    "card-call-phone.png": {
+      "sha256": "a822f2c779da12af09c18f81dce70ee474669aebbb5940432161835b7b1dbe71",
+      "pixels": [
+        361,
+        338
+      ]
+    },
+    "card-memory-detail.png": {
+      "sha256": "3b9d5ac2b5f652b806cd57e71afcda2eb12f969dc1f6cb094f98aea0cb288674",
+      "pixels": [
+        684,
+        185
+      ]
+    },
+    "card-memory-phone.png": {
+      "sha256": "00d0fe45b535e8815b3aec8ffe19112c2aa02bb67113c51a0f2deaa9c251c40e",
+      "pixels": [
+        361,
+        175
+      ]
+    },
+    "card-reminder-detail.png": {
+      "sha256": "ad75d5f860cfc4023d83f0ccb6cde7e471ed61406fcaec86f8c2ae99e07653f4",
+      "pixels": [
+        684,
+        174
+      ]
+    },
+    "card-reminder-phone.png": {
+      "sha256": "41bf5177052dfed10d0075a24b8992c923f0192d02f87ff60896801d3e825b44",
+      "pixels": [
+        361,
+        166
+      ]
+    },
+    "card-weather-detail.png": {
+      "sha256": "27919f48ee0a9a0ede8b58717c51d18596893dd5cfac66412f24724510179e98",
+      "pixels": [
+        684,
+        183
+      ]
+    },
+    "card-weather-phone.png": {
+      "sha256": "561bce61edc6a01d85637e55fa76f2e586b141d4c7afb2d91274e2b171df1a7a",
+      "pixels": [
+        361,
+        175
+      ]
+    },
+    "chat-desktop.png": {
+      "sha256": "7e7181656ec7bd3589b681c01c47ea211fcbbc99763ea765313638682900dabe",
+      "pixels": [
+        1440,
+        640
+      ]
+    },
+    "chat-phone.png": {
+      "sha256": "c1672b1a58d3c79921308fbab875786a64fa326d0c7602ff9db59800707dbffd",
+      "pixels": [
+        393,
+        720
+      ]
+    },
+    "menu-desktop.png": {
+      "sha256": "29eecc463b139501d07d616783f88640ac8d1f422f7aed06d5f2be9a76463ecd",
+      "pixels": [
+        1440,
+        640
+      ]
+    }
+  }
+}

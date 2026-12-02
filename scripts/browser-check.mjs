@@ -39,9 +39,10 @@ try {
   socket = new WebSocket(endpoint);
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
   let next = 0;
-  const pending = new Map(), requests = [], errors = [], failedRequests = [];
+  const pending = new Map(), eventWaiters = new Map(), requests = [], errors = [], failedRequests = [];
   socket.addEventListener('message', event => {
     const value = JSON.parse(event.data);
+    if(value.method&&eventWaiters.has(value.method)){for(const done of [...eventWaiters.get(value.method)])done();}
     if (value.id) {
       const request = pending.get(value.id);
       if (request) { clearTimeout(request.timer); pending.delete(value.id); value.error ? request.reject(Error(value.error.message)) : request.resolve(value.result); }
@@ -87,75 +88,122 @@ try {
   })()`;
   await call('Page.enable'); await call('Runtime.enable'); await call('Network.enable');
   await mkdir(artifacts, { recursive: true });
-  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-    await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
-    await call('Page.navigate', { url: base });
-    await evaluate(`new Promise(resolve=>{if(document.readyState==='complete')resolve();else addEventListener('load',resolve,{once:true})})`);
-    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `horizontal overflow at ${width}px`);
-    assert.equal(await evaluate(`document.querySelectorAll('h1').length`), 1);
-    assert.equal(await evaluate(`Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0)`), true, 'a local provider logo did not load');
-    assert.equal(await evaluate(`(() => {const cards=Array.from(document.querySelectorAll('.context-piece'),el=>el.getBoundingClientRect());return cards.every((a,i)=>cards.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))})()`), true, `hero source cards overlap at ${width}px`);
-    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.brand-dot')).backgroundColor`), 'rgb(112, 151, 124)');
-    assert.equal(await evaluate(`Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>a.hash===''||!!document.getElementById(a.hash.slice(1)))`), true, 'broken section link');
-    for (const [name, tier] of [['delivery', 'silent'], ['invoice', 'batch'], ['newsletter', 'silent'], ['person', 'interrupt']]) {
-      await evaluate(`document.querySelector('[data-example="${name}"]').click()`);
-      assert.equal(await evaluate(`document.querySelector('[data-route].active')?.dataset.route`), tier);
-      assert.equal(await evaluate(`document.querySelectorAll('[aria-pressed="true"]').length`), 1);
-    }
-    if ([390, 1440].includes(width)) {
-      const { data } = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: await evaluate('document.documentElement.scrollHeight'), scale: 1 } });
-      await writeFile(join(artifacts, `${width}-full.png`), Buffer.from(data, 'base64'));
-      const hero = await call('Page.captureScreenshot', { format: 'png' });
-      await writeFile(join(artifacts, `${width}-hero.png`), Buffer.from(hero.data, 'base64'));
-      for (const section of ['connections', 'sources', 'phone']) {
-        const region = await evaluate(`(() => {const r=document.getElementById('${section}').getBoundingClientRect();return {y:r.top+scrollY,height:r.height}})()`);
-        const shot = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: region.y, width, height: region.height, scale: 1 } });
-        await writeFile(join(artifacts, `${width}-${section}.png`), Buffer.from(shot.data, 'base64'));
+  function pageLoad(){
+    let finish;const promise=new Promise((resolve,reject)=>{
+      const done=()=>{clearTimeout(timer);eventWaiters.get('Page.loadEventFired')?.delete(done);resolve();};
+      const timer=setTimeout(()=>{eventWaiters.get('Page.loadEventFired')?.delete(done);reject(Error('page load deadline'));},15000);
+      if(!eventWaiters.has('Page.loadEventFired'))eventWaiters.set('Page.loadEventFired',new Set());
+      eventWaiters.get('Page.loadEventFired').add(done);finish=done;
+    });return {promise,cancel:()=>finish()};
+  }
+  async function navigate(path){
+    // CDP observes the real load even when page JavaScript is disabled.
+    const load=pageLoad();const result=await call('Page.navigate',{url:base+path});
+    if(result.loaderId)await load.promise;else load.cancel();
+  }
+  async function tap(selector,mobile){
+    const p=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('missing target');e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!e.contains(document.elementFromPoint(x,y)))throw Error('covered target');return{x,y}})()`);
+    if(mobile){await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    else{await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...p});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...p});}
+  }
+  async function key(key,code=key){await call('Input.dispatchKeyEvent',{type:'keyDown',key,code});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code});}
+  async function waitFor(expression){return evaluate(`new Promise((resolve,reject)=>{const check=()=>{if((${expression})){cleanup();resolve(true)}};const ob=new MutationObserver(check),timer=setTimeout(()=>{cleanup();reject(Error('UI condition deadline'))},5000);function cleanup(){clearTimeout(timer);ob.disconnect()}ob.observe(document,{subtree:true,attributes:true,childList:true,characterData:true});check()})`);}
+  for(const path of ['/','/architecture/','/addons/']){
+    for(const width of [320,390,768,1024,1440,1920]){
+      const mobile=width<600;
+      await call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile});
+      await navigate(path);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${path}: horizontal overflow at ${width}px`);
+      assert.equal(await evaluate(`document.querySelectorAll('h1').length`),1,`${path}: missing/duplicate main heading`);
+      assert.equal(await evaluate(`Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)`),true,`${path}: local image failure`);
+      assert.equal(await evaluate(`Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>a.hash===''||!!document.getElementById(a.hash.slice(1)))`),true,`${path}: broken section anchor`);
+      assert.deepEqual(await evaluate(contrastCheck),[],`${path}: contrast below WCAG AA at ${width}px`);
+      if(path==='/'){
+        for(const name of ['reminder','memory','call','weather']){
+          await tap(`[data-panel="${name}"]`,mobile);
+          assert.equal(await evaluate(`document.querySelector('[role="tab"][aria-selected="true"]').dataset.panel`),name);
+          assert.equal(await evaluate(`document.querySelectorAll('[role="tabpanel"]:not([hidden])').length`),1);
+          assert.equal(await evaluate(`document.getElementById('panel-${name}').hidden`),false);
+        }
+        await key('ArrowRight');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'reminder','arrow key did not move tabs');
+        assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'reminder');
+        await key('End');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'call');
+        await tap('[data-step="1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'weather','Next did not wrap');
+        await tap('[data-step="-1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'call','Previous did not wrap');
+        assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'manual interaction did not pause');
+        if(mobile){
+          await tap('[data-panel="weather"]',true);
+          const point=await evaluate(`(()=>{const r=document.querySelector('.gallery-stage').getBoundingClientRect();return{x:r.x+r.width*.8,y:r.y+70,end:r.x+r.width*.2}})()`);
+          await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
+          await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.end,y:point.y}]});
+          await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+          await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel==='reminder'`);
+        }
+        await tap('.gallery-play',mobile);
+        await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+        if(!mobile){
+          const point=await evaluate(`(()=>{const r=document.querySelector('.gallery-stage').getBoundingClientRect();return{x:r.x+30,y:r.y+30}})()`);
+          await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
+          await waitFor(`!document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+          await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+          await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+        }
+        await evaluate(`window.scrollTo({top:0,behavior:'instant'})`);
+        await waitFor(`!document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+        await evaluate(`document.querySelector('.gallery-stage').scrollIntoView({block:'center',behavior:'instant'})`);
+        await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+        const before=await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`);
+        // Finish a real CSS animation, exercising its event without a sleep.
+        await evaluate(`document.querySelector('.gallery-progress span').getAnimations()[0].finish()`);
+        await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel!==${JSON.stringify(before)}`);
+        await tap('.gallery-play',mobile);
+        assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'Pause did not stop cycling');
+        await tap('[data-panel="weather"]',mobile);
+        if([390,1440].includes(width)){
+          for(const name of ['weather','reminder','memory','call']){
+            await tap(`[data-panel="${name}"]`,mobile);
+            await evaluate(`document.querySelector('[data-gallery]').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
+            const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-gallery-${name}.png`),Buffer.from(shot.data,'base64'));
+          }
+        }
+        if(mobile){
+          await tap('.menu-toggle',true);assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'true');
+          await key('Escape');assert.equal(await evaluate(`document.activeElement.classList.contains('menu-toggle')`),true);
+          await tap('.menu-toggle',true);await tap('#site-nav a[href="/#product"]',true);
+          assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'false','menu remains open after selection');
+        }
+      }
+      if(path==='/addons/'){
+        assert.equal(await evaluate(`document.querySelectorAll('.catalog-entry').length`),10);
+        assert.equal(await evaluate(`document.querySelector('.catalog-note').textContent.includes('21 November 2026')`),true,'catalog date hidden');
+        assert.equal(await evaluate(`!!document.querySelector('a[href="/addons/index.json.sig"]')`),true);
+      }
+      if([390,1440].includes(width)){
+        await evaluate(`window.scrollTo({top:0,behavior:'instant'});new Promise(requestAnimationFrame)`);
+        const name=path==='/'?'home':path.split('/')[1];
+        const height=await evaluate('document.documentElement.scrollHeight');
+        const full=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height,scale:1}});
+        await writeFile(join(artifacts,`${width}-${name}-full.png`),Buffer.from(full.data,'base64'));
+        const top=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-${name}-top.png`),Buffer.from(top.data,'base64'));
       }
     }
   }
-  // The add-ons directory (/addons/), generated from the signed index.
-  for (const width of [320, 390, 768, 1440]) {
-    await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
-    await call('Page.navigate', { url: base + '/addons/' });
-    await evaluate(`new Promise(resolve=>{if(document.readyState==='complete')resolve();else addEventListener('load',resolve,{once:true})})`);
-    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `add-ons: horizontal overflow at ${width}px`);
-    assert.equal(await evaluate(`document.querySelectorAll('.addon-card').length > 0 && Array.from(document.querySelectorAll('.addon-card')).every(c=>c.querySelector('h3')&&c.querySelector('dl'))`), true, 'add-ons: cards missing');
-    assert.equal(await evaluate(`!!document.querySelector('a[href="/addons/index.json"]')`), true, 'add-ons: no link to the index');
-    assert.deepEqual(await evaluate(contrastCheck), [], `add-ons: text contrast below WCAG AA at ${width}px`);
-    if ([390, 1440].includes(width)) {
-      const { data } = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: await evaluate('document.documentElement.scrollHeight'), scale: 1 } });
-      await writeFile(join(artifacts, `${width}-addons.png`), Buffer.from(data, 'base64'));
-    }
+  await call('Emulation.setScriptExecutionDisabled',{value:true});
+  for(const path of ['/','/architecture/','/addons/']){
+    await navigate(path);
+    assert.equal(await evaluate(`document.querySelector('h1').textContent.trim().length>0`),true,'not readable without JS');
+    assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display!=='none'`),true,'navigation hidden without JS');
+    if(path==='/')assert.equal(await evaluate(`getComputedStyle(document.getElementById('panel-call')).display!=='none'`),true,'card examples hidden without JS');
   }
-  await call('Emulation.setScriptExecutionDisabled', { value: true });
-  await call('Page.reload');
-  await evaluate(`new Promise(resolve=>{if(document.readyState==='complete')resolve();else addEventListener('load',resolve,{once:true})})`);
-  assert.equal(await evaluate(`document.querySelectorAll('.addon-card').length > 0`), true, 'add-ons: unreadable without JS');
-  await call('Emulation.setScriptExecutionDisabled', { value: false });
-  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await call('Page.navigate', { url: base });
-  await evaluate(`new Promise(resolve=>{if(document.readyState==='complete')resolve();else addEventListener('load',resolve,{once:true})})`);
-  await evaluate(`document.querySelector('[data-example="invoice"]').focus()`);
-  for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) });
-  assert.equal(await evaluate(`document.querySelector('[data-route].active').dataset.route`), 'batch', 'Enter does not activate example');
-  assert.equal(await evaluate(`document.activeElement.dataset.example`), 'invoice', 'selection moved keyboard focus');
-  const contrastFailures = await evaluate(contrastCheck);
-  assert.deepEqual(contrastFailures, [], 'text contrast below WCAG AA');
-  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  assert.equal(await evaluate('getComputedStyle(document.documentElement).scrollBehavior'), 'auto');
-  const headingBeforeReload = await evaluate(`document.querySelector('h1').textContent`);
-  await call('Emulation.setScriptExecutionDisabled', { value: true });
-  await call('Page.reload');
-  await call('Emulation.setScriptExecutionDisabled', { value: false });
-  await evaluate(`new Promise(resolve=>{if(document.readyState==='complete')resolve();else addEventListener('load',resolve,{once:true})})`);
-  assert.equal(await evaluate(`document.querySelector('h1').textContent`), headingBeforeReload);
-  assert.equal(await evaluate(`document.querySelector('[data-result-title]').textContent`), 'This one deserves you.');
-  assert.deepEqual(errors, [], 'browser exceptions');
-  assert.deepEqual(failedRequests, [], 'failed assets');
-  assert.deepEqual(requests.filter(url => /^https?:/.test(url) && new URL(url).origin !== base), [], 'external resource request');
-  console.log('Chrome passed: 6 viewport sizes, the add-ons directory at 4, all routing examples, keyboard, text contrast, reduced motion, readable without JS, section links and no remote loads.');
-  console.log('Screenshots: ' + artifacts);
+  await call('Emulation.setScriptExecutionDisabled',{value:false});
+  await navigate('/');
+  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  assert.equal(await evaluate(`getComputedStyle(document.documentElement).scrollBehavior`),'auto');
+  await waitFor(`document.querySelector('.gallery-play').hidden && !document.querySelector('[data-gallery]').classList.contains('is-playing')`);
+  assert.deepEqual(errors,[],'browser exceptions');assert.deepEqual(failedRequests,[],'failed assets');
+  assert.deepEqual(requests.filter(url=>/^https?:/.test(url)&&new URL(url).origin!==base),[],'external resource request');
+  console.log('Chrome passed: all 3 pages at 6 widths; actual UI assets; gallery tabs, keyboard, swipe, automatic progression and pause; menu, contrast, reduced motion, no-JS cards/navigation and no remote resources.');
+  console.log('Screenshots: '+artifacts);
 } finally {
   if (browser) {
     const safety = setTimeout(() => { try { process.kill(-browser.pid, 'SIGKILL'); } catch {} }, 5000);

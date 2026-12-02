@@ -4,12 +4,20 @@
   "data": "fresh throwaway Postgres, synthetic only",
   "styles": "unmodified production app CSS",
   "views": [
-    "desktop 1440\u00d7640",
-    "phone 393\u00d7720",
-    "card crops at 760px and 393px"
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 440
+    },
+    {
+      "name": "phone",
+      "width": 393,
+      "height": 615
+    }
   ],
+  "graph": "actual GraphService response, real store traversal with You at centre",
   "cards": [
-    "travel source",
+    "proactive travel finding",
     "weather",
     "reminder",
     "memory proposal",
@@ -18,28 +26,28 @@
   "externalRequests": 0,
   "images": {
     "card-call-detail.png": {
-      "sha256": "c523c27f5cec80167c73075510f5916f7ff32af26592743ab9c455f7f35a9448",
+      "sha256": "632a250ed53e553f31d7d294ac312359ea2d5200c33d91362d4336e48097c09f",
       "pixels": [
         684,
-        270
+        253
       ]
     },
     "card-call-phone.png": {
-      "sha256": "42b09d9355931d8f93a29ae2643face91605ecb5b6f437afa4f48eead7f24671",
+      "sha256": "f120a55317f597b1d9fcd3ded722848897be6ef3b189f9ceeffdc8b5a55c0ecb",
       "pixels": [
         361,
-        338
+        321
       ]
     },
     "card-memory-detail.png": {
-      "sha256": "22b96740549b6bab9d1219c77e217122fcf22aa452896affcda052188f1f5b1a",
+      "sha256": "3da1527b3212141912104085366f1420b5dc9133c285cb6400a119aafc0590f4",
       "pixels": [
         684,
         185
       ]
     },
     "card-memory-phone.png": {
-      "sha256": "69ccc889c73ffe9b7b1197d94f202497b0002eab1b67b3c2dcc5f3edb3f56594",
+      "sha256": "5395f65c682901883075bfe6272a7db469aa41ddec40b7af236963c66e33c153",
       "pixels": [
         361,
         175
@@ -53,7 +61,7 @@
       ]
     },
     "card-reminder-phone.png": {
-      "sha256": "67e8f6ce9663995dac2762213fbcd99a6a0b457901da23c2c6371312eab545bc",
+      "sha256": "3f3e7ba7dcbb17fd21e85bb5ee60844566788097d156500ce8462b34abd6d5e5",
       "pixels": [
         361,
         166
@@ -67,31 +75,45 @@
       ]
     },
     "card-weather-phone.png": {
-      "sha256": "0828a2db1b41bdffb033d8d941a07ff1d0d9b8cacf8b37e7b9d3f105240669cf",
+      "sha256": "73f1d28e1497db2248fa12a20db5bdbcb24278009743b1573bea9ae08177d63f",
       "pixels": [
         361,
         175
       ]
     },
     "chat-desktop.png": {
-      "sha256": "797a25b240ba325ac59c12cde3953b2a2eaceb4225e678ed2168dac9a97eb367",
+      "sha256": "9f92292bba117368e2cf3312b54d6229ef1c28a7a17ea610a99fdd0004d7ac78",
       "pixels": [
         1440,
-        640
+        440
       ]
     },
     "chat-phone.png": {
-      "sha256": "69c6f78e74dbb61fba99bf479e5812b7de9fba3c72ce1a663d86dba4fb2d99d3",
+      "sha256": "28a884f1b0d4dd4d8a86224ba876911e7e33f08d1412227539cd4a78fb4d748f",
       "pixels": [
         393,
-        720
+        615
+      ]
+    },
+    "graph-desktop.png": {
+      "sha256": "1499029093347fc90d95574c61bd5a9585da22b70813cdbf704e53f7ec25198a",
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "graph-phone.png": {
+      "sha256": "babc0e9a155588c56301620edf2c32d1579e487dafc2b2e9b4f6bbfcad595fa1",
+      "pixels": [
+        393,
+        852
       ]
     },
     "menu-desktop.png": {
-      "sha256": "9b74f48799c12993e48f36e569772075333d7073d1407008b972791899df3543",
+      "sha256": "41632c2d1edbbef12aa88b0f5d41d26db16a0962dcc3772365dd951a522d58d2",
       "pixels": [
         1440,
-        640
+        440
       ]
     }
   }

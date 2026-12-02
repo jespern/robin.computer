@@ -69,7 +69,7 @@ func TestPublicSiteCapture(t *testing.T) {
 		}}}},
 		{"Remind me tomorrow at 9 to send Morgan the measurements.", "I’ll remind you tomorrow at 09:00.", "schedule_reminder", &v1.ReadCard{ReminderId: reminder.Id}},
 		{"My passport expires on 14 June 2027. Remember that.", "Save this and I can use it when you ask about travel documents.", "propose_fact", &v1.ReadCard{FactProposalId: fact.Id}},
-		{"Can you call the repair shop and ask if the part is in stock?", "Here’s the brief. The call waits for your approval.", "propose_call", &v1.ReadCard{GateProposal: uid(3) + ".1"}},
+		{"Can you call my consulate and arrange a passport-renewal appointment?", "Here’s the brief. The call waits for your approval.", "propose_call", &v1.ReadCard{GateProposal: uid(3) + ".1"}},
 	}
 	seed := func(i int) error {
 		scene := scenes[i]
@@ -89,7 +89,40 @@ func TestPublicSiteCapture(t *testing.T) {
 		}
 		return db.FinishTurn(ctx, turn, "complete", 0, "", at.Add(3*time.Second))
 	}
-	check(seed(0))
+	// This finding is unsolicited: no owner turn or prompt exists at capture.
+	check(db.PutNotice(ctx, &v1.Notice{Id: uid(5), Source: "finding", SourceRef: uid(5), CardKind: "travel", Tier: v1.Tier_TIER_BATCH, OwnerAttention: true, Title: "Renew your passport before your Australia trip", Body: "Your 18 March departure includes a hotel night in Singapore. I checked its entry rules: six months’ passport validity is required. Yours expires on 14 June.", Detail: "I can call your consulate to arrange renewal. About 25 min by car; allow 40 min in morning traffic.", Link: "/?view=inbox", Links: []*v1.NoticeLink{{Label: "Review the call", Link: "/?view=inbox"}}, CreatedAt: timestamppb.New(now.Add(-10 * time.Minute))}, now))
+	// Actual source records for the graph, never a hand-drawn or mocked graph.
+	check(db.PutAccount(ctx, &v1.Account{Id: uid(100), Provider: v1.Provider_PROVIDER_FASTMAIL, DefaultContext: v1.Context_CONTEXT_PERSONAL}))
+	check(db.PutIdentity(ctx, &v1.Identity{Id: uid(101), AccountId: uid(100), Address: "you@example.test"}))
+	check(db.ApplySync(ctx, store.SyncBatch{AccountID: uid(100), Source: "site-fixture", NextCursor: "one", Threads: []*v1.Thread{{Id: uid(102), AccountId: uid(100), ProviderId: "australia", Context: v1.Context_CONTEXT_PERSONAL}, {Id: uid(103), AccountId: uid(100), ProviderId: "studio", Context: v1.Context_CONTEXT_PERSONAL}}, Messages: []*v1.Message{
+		{Id: uid(104), AccountId: uid(100), ThreadId: uid(102), ProviderId: "australia-itinerary", Subject: "Australia trip · itinerary", InSent: true, ReceivedAt: timestamppb.New(now), Source: &v1.MailSnapshot{From: []*v1.MailAddress{{Email: "you@example.test"}}, To: []*v1.MailAddress{{Name: "Avery Example", Email: "avery@example.test"}}, TextBody: proto.String("Synthetic itinerary: departure 18 March, hotel night in Singapore, then Australia.")}},
+		{Id: uid(105), AccountId: uid(100), ThreadId: uid(103), ProviderId: "studio-plans", Subject: "Studio refit · plans", InSent: true, ReceivedAt: timestamppb.New(now), Source: &v1.MailSnapshot{From: []*v1.MailAddress{{Email: "you@example.test"}}, To: []*v1.MailAddress{{Name: "Morgan Example", Email: "morgan@example.test"}}, TextBody: proto.String("Synthetic studio plans.")}},
+	}}))
+	for _, domain := range []struct {
+		name string
+		rows []map[string]string
+	}{
+		{"POSITIONS", []map[string]string{{"Company Name": "Example Studio", "Title": "Designer", "Started On": "2024"}, {"Company Name": "Northwind Foundation", "Title": "Volunteer", "Started On": "2025"}}},
+		{"EDUCATION", []map[string]string{{"School Name": "Example University", "Degree Name": "Design", "Start Date": "2016", "End Date": "2019"}}},
+		{"CONNECTIONS", []map[string]string{{"First Name": "Morgan", "Last Name": "Example", "URL": "https://linkedin.com/in/synthetic-morgan", "Company": "Example Studio", "Position": "Installer"}, {"First Name": "Avery", "Last Name": "Example", "URL": "https://linkedin.com/in/synthetic-avery", "Company": "Northwind Foundation", "Position": "Coordinator"}}},
+	} {
+		_, err = db.ApplyLinkedInDomain(ctx, domain.name, domain.rows, true, now)
+		check(err)
+	}
+	from, to := now.AddDate(0, 0, -1), now.AddDate(0, 6, 0)
+	calendar := store.CalendarBatch{AccountID: uid(100), Source: "calendar", NextCursor: "one", Collections: []*v1.CalendarCollection{{Href: "https://calendar.example.test/personal/"}}, FullCollections: []string{"https://calendar.example.test/personal/"}, Occurrences: map[string][]*v1.CalendarOccurrence{}, Events: map[string][]*v1.CalendarEvent{}, From: from, To: to, Now: now}
+	for i, title := range []string{"Australia trip", "Studio planning"} {
+		object := uid(110 + i)
+		start := now.AddDate(0, 0, 20+i*10)
+		if i == 0 {
+			start = time.Date(2027, 3, 18, 10, 0, 0, 0, time.UTC)
+		}
+		calendar.Objects = append(calendar.Objects, &v1.CalendarObject{Id: object, AccountId: uid(100), CollectionHref: "https://calendar.example.test/personal/", Href: fmt.Sprintf("https://calendar.example.test/personal/%d.ics", i), Etag: "one", Icalendar: "synthetic"})
+		occ := &v1.CalendarOccurrence{Id: uid(120 + i), ObjectId: object, Uid: fmt.Sprintf("event-%d", i), RecurrenceKey: "single", Summary: title, Start: timestamppb.New(start), End: timestamppb.New(start.Add(time.Hour))}
+		calendar.Occurrences[object] = []*v1.CalendarOccurrence{occ}
+		calendar.Events[object] = []*v1.CalendarEvent{{Event: occ}}
+	}
+	check(db.ApplyCalendarSync(ctx, calendar))
 	var once sync.Once
 	var seedErr error
 	chat, err := agent.New(ctx, webtest.Open(t, db), &browserModel{release: make(chan struct{})}, agent.DefaultOptions())
@@ -100,9 +133,9 @@ func TestPublicSiteCapture(t *testing.T) {
 	hash := sha256.Sum256([]byte(token))
 	check(db.SetPairingCode(ctx, "123456", now.Add(time.Hour)))
 	check(db.RedeemPairing(ctx, "123456", uid(4), "Website fixture", hash[:], now, now.Add(time.Hour)))
-	handler, err := api.Routes(access, chat, "../../web/dist", api.NewOperations(webtest.Open(t, db)), api.NewCards(webtest.Open(t, db)), api.NewFacts(webtest.Open(t, db)), api.NewPeople(webtest.Open(t, db)), api.NewInbox(webtest.Open(t, db), zone), api.NewReminders(webtest.Open(t, db)))
+	handler, err := api.Routes(access, chat, "../../web/dist", api.NewOperations(webtest.Open(t, db)), api.NewCards(webtest.Open(t, db)), api.NewFacts(webtest.Open(t, db)), api.NewPeople(webtest.Open(t, db)), api.NewInbox(webtest.Open(t, db), zone), api.NewReminders(webtest.Open(t, db)), &api.Graph{Store: webtest.Open(t, db)})
 	check(err)
-	rendering := map[string]any{"id": uid(3), "version": 1, "kind": "place_call", "tier": "approve", "payload_hash": strings.Repeat("a", 64), "risk_flags": []string{}, "decision": "pending", "place_call": map[string]any{"to": "+1 202 555 0144", "business": "Example Repair Shop", "language": "en", "goal": "Ask whether the replacement part is in stock and what it costs.", "must_not": []string{"Order or reserve anything.", "Share your name or contact details."}, "max_minutes": 3}}
+	rendering := map[string]any{"id": uid(3), "version": 1, "kind": "place_call", "tier": "approve", "payload_hash": strings.Repeat("a", 64), "risk_flags": []string{}, "decision": "pending", "place_call": map[string]any{"to": "+1 202 555 0144", "business": "Example Consulate", "language": "en", "goal": "Arrange a passport-renewal appointment before 18 March.", "must_not": []string{"Pay any fees."}, "max_minutes": 3}}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Robin-Test-Fixture", "synthetic")
 		if r.URL.Path == "/fixture/gallery" && r.Method == "POST" {
@@ -138,7 +171,7 @@ func TestPublicSiteCapture(t *testing.T) {
 			}
 			w.Header().Set("Content-Type", "application/json")
 			if r.URL.Path == "/gate/pending" {
-				_ = json.NewEncoder(w).Encode(map[string]any{"proposals": []any{}})
+				_ = json.NewEncoder(w).Encode(map[string]any{"proposals": []any{map[string]any{"id": uid(3), "version": 1, "kind": "place_call", "tier": "approve", "created_at": now.Format(time.RFC3339)}}})
 				return
 			}
 			if r.URL.Path == "/gate/proposals/"+uid(3)+"/1" {

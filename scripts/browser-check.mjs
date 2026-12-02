@@ -165,6 +165,8 @@ try {
             await evaluate(`document.querySelector('[data-gallery]').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
             const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-gallery-${name}.png`),Buffer.from(shot.data,'base64'));
           }
+          await evaluate(`document.getElementById('graph').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
+          const graphShot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-graph-section.png`),Buffer.from(graphShot.data,'base64'));
         }
         if(mobile){
           await tap('.menu-toggle',true);assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'true');

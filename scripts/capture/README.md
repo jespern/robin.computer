@@ -45,7 +45,14 @@ the HTML correct and copy the provenance record with the images. Review
 every image visually before publishing; the programmatic privacy check is
 only an additional guard.
 
-The hero uses the Australia/passport date-comparison example requested by the
-owner. Its tool details stay in the app's normal collapsed state. The fixture
-asserts that no tool detail is expanded and waits for the real test stream
-to connect before taking a capture. No destination entry rule is asserted.
+The hero is an unsolicited travel notice, with no user turn and no tool
+trace. The fixture asserts both. The Australia trip includes a hotel night
+in Singapore, where the six-month passport rule applies; the public caption
+marks the full flight-monitoring/research workflow as a planned preview.
+Routes, traffic estimates, appointment and contact details are synthetic.
+The normal notice actions and a proposed consulate call are used, with all
+fixture gate writes refused.
+
+The Graph view uses real source records and the real GraphService traversal,
+with You as the existing owner node. Its captures use reduced motion to show
+the settled layout. There are no fake graph responses or edited graph nodes.

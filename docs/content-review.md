@@ -83,8 +83,31 @@ Undo/veto and policy-only consumers come from that design. Naps and wider
 initiative remain later stages. No private brain files or personal contents
 were read for this site update.
 
-The hero uses the owner's requested synthetic Australia/passport example:
-departure 18 March 2027, expiry 14 June 2027. This is a date comparison,
-not a claim that Australia requires six months' passport validity. The
-example asks the traveller to check their route's applicable requirements.
-The real UI's tool detail disclosure stays collapsed for the hero captures.
+The hero is now an unsolicited travel finding: there is no owner prompt,
+no tool trace and no completed booking. It combines an Australia departure
+on 18 March 2027, a hotel stopover in Singapore and passport expiry on
+14 June 2027. It offers an approval-gated consulate call; the travel/traffic
+estimates, appointment target and phone number are invented.
+
+Australia does not impose a blanket six-month passport rule. The example
+uses an actual entry into Singapore, whose rule was verified against its
+[official consular guidance](https://seoul.mfa.gov.sg/consular-services/visa-information/),
+including its distinction between immigration clearance and airside transit.
+The [Australian guidance](https://singapore.embassy.gov.au/sing/visas-faq.html)
+confirms why the example must not attribute that rule to Australia.
+
+Flight monitoring remains parked and background research is not currently
+authorized by the product. The public figure explicitly labels this as an
+intended workflow with flight monitoring and automatic web checks planned.
+This website change does not add either capability or change permissions.
+The card itself is rendered by the real NoticeCard component, from a
+synthetic notice inserted through the normal store API.
+
+The new graph image uses the actual GraphService and GraphView over a fresh
+synthetic store: LinkedIn observations, owner mail threads and calendar
+objects, with the existing owner node labelled You. No response was mocked,
+no node was added by editing an image, and no private source was read.
+Reduced motion is enabled for this capture so the view is shown after its
+nodes reach their layout. The graph copy describes existing record and
+relationship types; it does not claim that every retained record is already
+correctly linked or that similarity search is the graph.

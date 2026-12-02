@@ -45,7 +45,7 @@ try {
  async function open(width,height,mobile,count){
   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
   await call('Page.navigate',{url:base+'/?view=chat'});
-  await wait(`document.querySelectorAll('.source-card').length===${count} && document.querySelector('.composer textarea') && document.body.innerText.includes('Your passport expires within six months')`);
+  await wait(`document.querySelectorAll('.transcript .source-card').length===${count} && document.querySelector('.composer textarea') && document.body.innerText.includes('Renew your passport before your Australia trip')`);
   if(count===5)await wait(`document.body.innerText.includes('Waiting for your approval') && document.body.innerText.includes('Not saved yet') && document.body.innerText.includes('View schedule')`);
   await wait(`document.querySelector('.connection')?.title==='Connected'`);
   await evaluate(`document.fonts.ready.then(()=>true)`);
@@ -53,30 +53,46 @@ try {
   assert.ok(!/jesper|victory|@[a-z\d-]+\.(?:com|net|org)\b|[0-9A-HJKMNP-TV-Z]{26}/i.test(text),'non-placeholder personal detail or internal id');
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
   await evaluate(`document.activeElement?.blur()`);
-  if(count===5)await evaluate(`document.querySelector('.source-card').closest('details')?.setAttribute('open','')`);
+  if(count===5)await evaluate(`document.querySelector('.steps')?.setAttribute('open','')`);
  }
- for(const [name,width,height,mobile] of [['desktop',1440,640,false],['phone',393,720,true]]){
+ const dimensions=[];
+ for(const [name,width,mobile] of [['desktop',1440,false],['phone',393,true]]){
+  let height=900;
   await open(width,height,mobile,1);
-  await evaluate(`document.querySelector('.user-message').scrollIntoView({block:'start',behavior:'instant'})`);
-  await frame();
-  await evaluate(`(()=>{const q=document.querySelector('.user-message').getBoundingClientRect(),h=document.querySelector('.topbar').getBoundingClientRect();document.querySelector('.transcript').scrollBy({top:q.top-h.bottom-24,behavior:'instant'})})()`);
-  assert.equal(await evaluate(`document.querySelectorAll('.steps[open]').length`),0,'hero tool details must stay collapsed');
+  assert.equal(await evaluate(`document.querySelectorAll('.user-message').length`),0,'proactive preview must not be preceded by an owner question');
+  assert.equal(await evaluate(`document.querySelectorAll('.steps').length`),0,'proactive preview should not show tool traces');
+  height=await evaluate(`(()=>{const card=document.querySelector('.notice-card').getBoundingClientRect(),t=document.querySelector('.transcript').getBoundingClientRect();return Math.ceil(innerHeight-t.height+card.height+56)})()`);
+  await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});await frame();
+  await evaluate(`document.querySelector('.notice-card').scrollIntoView({block:'start',behavior:'instant'})`);await frame();
+  await evaluate(`(()=>{const q=document.querySelector('.notice-card').getBoundingClientRect(),h=document.querySelector('.topbar').getBoundingClientRect();document.querySelector('.transcript').scrollBy({top:q.top-h.bottom-24,behavior:'instant'})})()`);
   await shot('chat-'+name);
-  const top=await evaluate(`document.querySelector('.user-message').getBoundingClientRect().top`);
-  assert.ok(top>=50 && top<150,'hero framing missed the question');
+  dimensions.push({name,width,height});
+  const top=await evaluate(`document.querySelector('.notice-card').getBoundingClientRect().top`);
+  assert.ok(top>=50 && top<150,'hero framing missed the finding');
   if(!mobile){
    await evaluate(`[...document.querySelectorAll('.nav-dropdown>button')].find(e=>e.textContent.includes('Sources'))?.click()`);
    await wait(`!!document.querySelector('.nav-dropdown-list:not([hidden])')`);
    await shot('menu-'+name);
   }
  }
+ // Real GraphService traversal over the synthetic stored records.
+ await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('alex.graph.connections',${JSON.stringify(JSON.stringify(['people','work','matters','events','orders','messages']))});localStorage.setItem('alex.graph.depth','2');localStorage.setItem('alex.graph.sheet','line');`});
+ for(const [name,width,height,mobile] of [['desktop',1440,900,false],['phone',393,852,true]]){
+  await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+  await call('Page.navigate',{url:base+'/?view=graph'});
+  await wait(`document.querySelectorAll('.graph-label').length>=8 && document.querySelector('.graph-label.focus')?.textContent.includes('You') && parseFloat(getComputedStyle(document.querySelector('.graph-label.focus')).opacity)>.9`);
+  assert.ok(!/jesper|victory|[0-9A-HJKMNP-TV-Z]{26}/i.test(await evaluate('document.body.innerText')),'private identity or internal id in graph');
+  await frame();await shot('graph-'+name);
+ }
+ await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
  assert.equal((await fetch(base+'/fixture/gallery',{method:'POST'})).status,204);
  for(const [name,width,height,mobile] of [['detail',760,1000,false],['phone',393,1100,true]]){
   await open(width,height,mobile,5);
   const cards=['travel','weather','reminder','memory','call'];
   for(let i=0;i<cards.length;i++){
-   await evaluate(`document.querySelectorAll('.source-card')[${i}].scrollIntoView({block:'center',behavior:'instant'})`);await frame();
-   const clip=await evaluate(`(()=>{const r=document.querySelectorAll('.source-card')[${i}].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
+   await evaluate(`document.querySelectorAll('.transcript .source-card')[${i}].scrollIntoView({block:'center',behavior:'instant'})`);await frame();
+   const clip=await evaluate(`(()=>{const r=document.querySelectorAll('.transcript .source-card')[${i}].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
    assert.ok(clip.width>200 && clip.height>50 && clip.y>=0 && clip.y+clip.height<=height,'card outside viewport');
    // Screenshot and geometry refer to the unchanged layout viewport.
    const r=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,clip});
@@ -85,7 +101,7 @@ try {
  }
  assert.deepEqual(errors,[]);
  assert.equal(requests.some(url=>/^https?:/.test(url)&&new URL(url).origin!==base),false,'app requested a remote resource');
- await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:['desktop 1440×640','phone 393×720','card crops at 760px and 393px'],cards:['travel source','weather','reminder','memory proposal','call proposal'],externalRequests:0},null,2)+'\n');
+ await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:dimensions,graph:'actual GraphService response, real store traversal with You at centre',cards:['proactive travel finding','weather','reminder','memory proposal','call proposal'],externalRequests:0},null,2)+'\n');
  console.log('Actual UI captured: desktop/phone navigation, composer and five real card components; synthetic DB only, no remote page requests.');
 }finally{
  if(command)await command('Browser.close').catch(()=>{});

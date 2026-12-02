@@ -44,3 +44,8 @@ so small text remains readable. Keep intrinsic image/source dimensions in
 the HTML correct and copy the provenance record with the images. Review
 every image visually before publishing; the programmatic privacy check is
 only an additional guard.
+
+The hero uses the Australia/passport date-comparison example requested by the
+owner. Its tool details stay in the app's normal collapsed state. The fixture
+asserts that no tool detail is expanded and waits for the real test stream
+to connect before taking a capture. No destination entry rule is asserted.

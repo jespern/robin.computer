@@ -68,3 +68,23 @@ signing keys. Existing provider assets/credits are retained.
 
 Fastmail OAuth/link files, CNAME and .nojekyll remain unchanged. The static
 site adds no dependency, analytics, font service or visitor-data backend.
+
+## Cortex model and travel example
+
+The Cortex section follows the owner-agreed version 7 design in the brain
+session (`cortex-step1/deploy/cortex-design-note.md` and the step-1 plan).
+The session's handover says slices A–E are locally implemented, not pushed;
+Dreams UI and baselines remain in progress. The public page labels this as
+an agreed design under implementation. It does not claim learned memory or
+nightly dreams are operating in the deployed product.
+
+The five parts, two repositories, isolated writer, evidence/context labels,
+Undo/veto and policy-only consumers come from that design. Naps and wider
+initiative remain later stages. No private brain files or personal contents
+were read for this site update.
+
+The hero uses the owner's requested synthetic Australia/passport example:
+departure 18 March 2027, expiry 14 June 2027. This is a date comparison,
+not a claim that Australia requires six months' passport validity. The
+example asks the traveller to check their route's applicable requirements.
+The real UI's tool detail disclosure stays collapsed for the hero captures.

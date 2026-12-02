@@ -178,6 +178,14 @@ try {
         assert.equal(await evaluate(`document.querySelector('.catalog-note').textContent.includes('21 November 2026')`),true,'catalog date hidden');
         assert.equal(await evaluate(`!!document.querySelector('a[href="/addons/index.json.sig"]')`),true);
       }
+      if(path==='/architecture/'){
+        assert.equal(await evaluate(`document.querySelectorAll('.brain-layers tbody tr').length`),5,'brain model layers missing');
+        assert.equal(await evaluate(`document.querySelector('#cortex .design-status').textContent`),'Agreed design · implementation in progress','unshipped brain presented as live');
+        if([390,1440].includes(width)){
+          await evaluate(`document.getElementById('cortex').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
+          const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-cortex.png`),Buffer.from(shot.data,'base64'));
+        }
+      }
       if([390,1440].includes(width)){
         await evaluate(`window.scrollTo({top:0,behavior:'instant'});new Promise(requestAnimationFrame)`);
         const name=path==='/'?'home':path.split('/')[1];

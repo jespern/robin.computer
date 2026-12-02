@@ -132,6 +132,12 @@ h3 { font-size:1.25rem;line-height:1.35;letter-spacing:-.02em; }
 .document-body p { font-size:1.075rem;color:var(--muted); }
 .document-body p+p { margin-top:18px; }
 .document-body a { color:var(--blue); }
+.document-body .design-status { display:inline-block;font-size:.875rem;line-height:1.5;color:#40586b;background:#e9eff4;padding:8px 12px;border-radius:5px;margin-bottom:20px; }
+.brain-layers { width:100%;border-collapse:collapse;table-layout:fixed;margin-block:28px;line-height:1.6;font-size:1rem; }
+.brain-layers th,.brain-layers td { border-bottom:1px solid var(--line);padding:15px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere; }
+.brain-layers th:first-child { width:29%;padding-left:0; }
+.brain-layers th { font-weight:600; }
+.brain-layers td { color:var(--muted); }
 .system-map { background:#edf1f4;border:1px solid #d5dfe6;padding:25px;margin-block:30px;border-radius:8px;text-align:center; }
 .system-map strong,.system-map span { display:block; }
 .system-map strong { font-size:1rem;font-weight:600; }

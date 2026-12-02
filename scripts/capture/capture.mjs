@@ -15,7 +15,7 @@ const profile = await mkdtemp(join(tmpdir(), 'robin-site-capture-'));
 await mkdir(out, { recursive: true });
 let browser, closed, socket, command;
 try {
- browser = spawn(chrome, ['--headless=new','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-sync','--disable-extensions','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+profile,'about:blank'], {detached:true,stdio:['ignore','ignore','pipe']});
+ browser = spawn(chrome, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-sync','--disable-extensions','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+profile,'about:blank'], {detached:true,stdio:['ignore','ignore','pipe']});
  closed = new Promise(resolve=>browser.once('close',resolve));
  const endpoint = await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(Error('Chrome startup deadline')),15000);
@@ -45,18 +45,22 @@ try {
  async function open(width,height,mobile,count){
   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
   await call('Page.navigate',{url:base+'/?view=chat'});
-  await wait(`document.querySelectorAll('.source-card').length===${count} && document.querySelector('.composer textarea') && document.body.innerText.includes('The order confirmation names')`);
+  await wait(`document.querySelectorAll('.source-card').length===${count} && document.querySelector('.composer textarea') && document.body.innerText.includes('Your passport expires within six months')`);
   if(count===5)await wait(`document.body.innerText.includes('Waiting for your approval') && document.body.innerText.includes('Not saved yet') && document.body.innerText.includes('View schedule')`);
+  await wait(`document.querySelector('.connection')?.title==='Connected'`);
+  await evaluate(`document.fonts.ready.then(()=>true)`);
   const text=await evaluate('document.body.innerText');
   assert.ok(!/jesper|victory|@[a-z\d-]+\.(?:com|net|org)\b|[0-9A-HJKMNP-TV-Z]{26}/i.test(text),'non-placeholder personal detail or internal id');
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
-  await evaluate(`document.activeElement?.blur();document.querySelector('.source-card').closest('details')?.setAttribute('open','')`);
+  await evaluate(`document.activeElement?.blur()`);
+  if(count===5)await evaluate(`document.querySelector('.source-card').closest('details')?.setAttribute('open','')`);
  }
  for(const [name,width,height,mobile] of [['desktop',1440,640,false],['phone',393,720,true]]){
   await open(width,height,mobile,1);
   await evaluate(`document.querySelector('.user-message').scrollIntoView({block:'start',behavior:'instant'})`);
   await frame();
   await evaluate(`(()=>{const q=document.querySelector('.user-message').getBoundingClientRect(),h=document.querySelector('.topbar').getBoundingClientRect();document.querySelector('.transcript').scrollBy({top:q.top-h.bottom-24,behavior:'instant'})})()`);
+  assert.equal(await evaluate(`document.querySelectorAll('.steps[open]').length`),0,'hero tool details must stay collapsed');
   await shot('chat-'+name);
   const top=await evaluate(`document.querySelector('.user-message').getBoundingClientRect().top`);
   assert.ok(top>=50 && top<150,'hero framing missed the question');
@@ -69,7 +73,7 @@ try {
  assert.equal((await fetch(base+'/fixture/gallery',{method:'POST'})).status,204);
  for(const [name,width,height,mobile] of [['detail',760,1000,false],['phone',393,1100,true]]){
   await open(width,height,mobile,5);
-  const cards=['parcel','weather','reminder','memory','call'];
+  const cards=['travel','weather','reminder','memory','call'];
   for(let i=0;i<cards.length;i++){
    await evaluate(`document.querySelectorAll('.source-card')[${i}].scrollIntoView({block:'center',behavior:'instant'})`);await frame();
    const clip=await evaluate(`(()=>{const r=document.querySelectorAll('.source-card')[${i}].getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()`);
@@ -81,7 +85,7 @@ try {
  }
  assert.deepEqual(errors,[]);
  assert.equal(requests.some(url=>/^https?:/.test(url)&&new URL(url).origin!==base),false,'app requested a remote resource');
- await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:['desktop 1440×640','phone 393×720','card crops at 760px and 393px'],cards:['parcel source','weather','reminder','memory proposal','call proposal'],externalRequests:0},null,2)+'\n');
+ await writeFile(join(out,'provenance.json'),JSON.stringify({source:'Robin SPA',commit:'4dd85346',data:'fresh throwaway Postgres, synthetic only',styles:'unmodified production app CSS',views:['desktop 1440×640','phone 393×720','card crops at 760px and 393px'],cards:['travel source','weather','reminder','memory proposal','call proposal'],externalRequests:0},null,2)+'\n');
  console.log('Actual UI captured: desktop/phone navigation, composer and five real card components; synthetic DB only, no remote page requests.');
 }finally{
  if(command)await command('Browser.close').catch(()=>{});

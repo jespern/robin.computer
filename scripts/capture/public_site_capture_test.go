@@ -50,7 +50,7 @@ func TestPublicSiteCapture(t *testing.T) {
 	conv := uid(1)
 	_, err = db.CreateConversation(ctx, conv, now)
 	check(err)
-	fact, err := db.ProposeFact(ctx, "passport.expiry", "2031-06-14", "You shared the expiry date in chat.", "", "", now)
+	fact, err := db.ProposeFact(ctx, "passport.expiry", "2027-06-14", "You shared the expiry date in chat.", "", "", now)
 	check(err)
 	_, err = db.ProposePerson(ctx, store.PersonChange{Name: "Morgan Example", AddAddress: "morgan@example.test", Reason: "The installer for the studio refit."}, now)
 	check(err)
@@ -62,13 +62,13 @@ func TestPublicSiteCapture(t *testing.T) {
 		question, answer, tool string
 		card                   *v1.ReadCard
 	}{
-		{"What’s arriving today?", "Your desk lamp from Alder & Oak is out for delivery.\n\nThe order confirmation names the lamp, and the carrier’s latest update has the same tracking number.", "get_message", &v1.ReadCard{Title: "Your desk lamp is on its way", Summary: "Alder & Oak · Out for delivery today", Detail: "Desk lamp · Order confirmation matched to the carrier update. All details in this example are synthetic."}},
+		{"Anything I should check before my Australia trip?", "Your passport expires within six months of you leaving for Australia.\n\n- **Departure:** 18 March 2027\n- **Passport expires:** 14 June 2027\n\nThat leaves under three months of validity after departure. Check your airline and destination’s requirements before travelling.", "query_calendar", &v1.ReadCard{Title: "Australia trip · passport check", Summary: "Departure 18 March 2027 · passport expires 14 June 2027", Detail: "The itinerary and passport expiry date in this example are synthetic."}},
 		{"Will I need a jacket this weekend?", "Yes—Saturday looks bright but cool. Sunday is warmer, with some cloud.", "weather", &v1.ReadCard{Title: "Weekend weather", Weather: &v1.WeatherCard{Place: "London, United Kingdom", Zone: zone.String(), Days: []*v1.WeatherDay{
 			{Date: "2026-12-05", Condition: "clear", Description: "Clear", High: proto.Float64(12), Low: proto.Float64(5), RainChance: proto.Uint32(5), WindKmh: proto.Float64(11)},
 			{Date: "2026-12-06", Condition: "partly_cloudy", Description: "Partly cloudy", High: proto.Float64(14), Low: proto.Float64(7), RainChance: proto.Uint32(10), WindKmh: proto.Float64(9)},
 		}}}},
 		{"Remind me tomorrow at 9 to send Morgan the measurements.", "I’ll remind you tomorrow at 09:00.", "schedule_reminder", &v1.ReadCard{ReminderId: reminder.Id}},
-		{"My passport expires on 14 June 2031. Remember that.", "Save this and I can use it when you ask about travel documents.", "propose_fact", &v1.ReadCard{FactProposalId: fact.Id}},
+		{"My passport expires on 14 June 2027. Remember that.", "Save this and I can use it when you ask about travel documents.", "propose_fact", &v1.ReadCard{FactProposalId: fact.Id}},
 		{"Can you call the repair shop and ask if the part is in stock?", "Here’s the brief. The call waits for your approval.", "propose_call", &v1.ReadCard{GateProposal: uid(3) + ".1"}},
 	}
 	seed := func(i int) error {

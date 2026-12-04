@@ -2,7 +2,7 @@
 
 The public product site for Robin: https://robin.computer/.
 
-Static HTML, CSS and a small browser-only screenshot gallery. No dependencies,
+Static HTML and CSS with self-hosted fonts; no JavaScript. No dependencies,
 analytics, external fonts, backend or connection to a private Robin instance.
 The current product app icon and locally stored provider marks are reused.
 
@@ -11,8 +11,7 @@ The current product app icon and locally stored provider marks are reused.
 - `/`: the landing page from the owner's December design: a drawn chat view,
   loops and matters, the brain map (hover or focus a part; a list on phones),
   the Graph view, integrations with provider marks, tools, security, trust and
-  early hosting access. Its own stylesheet is `assets/home.css`; the other
-  pages still use `assets/site.css`.
+  early hosting access. Every page shares `assets/site.css`.
 - `/architecture/`: processes, Postgres state/graph/search, model boundaries,
   approvals, event-driven work, recovery and external services.
 - `/addons/`: presentation of the existing signed catalog snapshot.
@@ -61,7 +60,6 @@ Provider source credits/digests are under `assets/providers/`.
 Use an installed Node 26+ and Chrome; no package installation is needed:
 
 ```
-node --check assets/site.js
 node scripts/catalog-page.mjs --check
 node scripts/content-check.mjs
 node scripts/browser-check.mjs
@@ -70,7 +68,7 @@ git diff --check
 
 The browser check owns and stops a local fixture server and an isolated
 headless browser. It checks phone/desktop widths, keyboard/touch interactions,
-contrast, local assets, section links, swipe and gallery playback, reduced
+contrast, self-hosted fonts, brain-map tooltips, section links, reduced
 motion, no-JS readability,
 protected file digests and absence of external page requests. Set
 `ROBIN_CHROME` for a different installed Chrome and `ROBIN_SCREENSHOTS` for

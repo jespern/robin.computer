@@ -30,7 +30,8 @@ const architecture=await readFile(resolve(root,'architecture/index.html'),'utf8'
 const privacy=await readFile(resolve(root,'privacy/index.html'),'utf8');
 const terms=await readFile(resolve(root,'terms/index.html'),'utf8');
 // Home claims checked against the product on 4 December 2026 (docs/content-review.md).
-assert.doesNotMatch(home,/github\.com\/jespern\/robin/,'private repository linked');
+// The repository links stay; the owner opens the repository on 4 December 2026.
+assert.match(home,/href="https:\/\/github\.com\/jespern\/robin"/);
 assert.match(home,/Robin will be open source on GitHub/);
 assert.match(home,/macOS today and Linux next/);
 assert.match(home,/First up: adding confirmed events to your calendar/);

@@ -18,6 +18,8 @@ const publicKey=createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6
 assert.equal(verify(null,raw,publicKey,signature),true,'existing catalog signature invalid');
 const home=await readFile(resolve(root,'index.html'),'utf8');
 const architecture=await readFile(resolve(root,'architecture/index.html'),'utf8');
+const privacy=await readFile(resolve(root,'privacy/index.html'),'utf8');
+const terms=await readFile(resolve(root,'terms/index.html'),'utf8');
 assert.match(home,/Mail actions are previews and dry runs/);
 assert.match(home,/Semantic search is switched off/);
 assert.match(home,/Live flight monitoring is parked/);
@@ -44,9 +46,22 @@ for(const [path,meta] of Object.entries(provenance.images)){
 }
 assert.doesNotMatch(home,/class="app-composer"|Product illustration/,'approximate app UI survived');
 assert.equal((home.match(/class="gallery-panel"/g)||[]).length,8);
-for(const [path,html] of [['index.html',home],['architecture/index.html',architecture],['addons/index.html',await readFile(resolve(root,'addons/index.html'),'utf8')]]){
+for(const [path,html] of [['index.html',home],['architecture/index.html',architecture],['addons/index.html',await readFile(resolve(root,'addons/index.html'),'utf8')],['privacy/index.html',privacy],['terms/index.html',terms]]){
+ assert.match(html,/href="\/privacy\/"/,'privacy footer link missing: '+path);
+ assert.match(html,/href="\/terms\/"/,'terms footer link missing: '+path);
  assert.doesNotMatch(html,/robin\.noehr|rails\.|victory|incus|172\.16\.|localhost/,'private deployment detail in '+path);
  assert.doesNotMatch(html,/<(?:script|link)[^>]+(?:src|href)=["']https?:/,'external runtime asset in '+path);
  assert.doesNotMatch(html,/(?:revolutioniz|unleash|seamlessly|game.chang|unlock your|supercharge)/i,'generic filler in '+path);
 }
 console.log('Content checks passed: feature boundaries, no private deployment details, protected infrastructure and valid unchanged catalog signature.');
+
+for(const html of [privacy,terms]){
+ assert.match(html,/Jesper Nøhr/);
+ assert.match(html,/mailto:jesper@noehr.org/);
+ assert.match(html,/Effective 4 December 2026/);
+ assert.doesNotMatch(html,/TODO|\[insert|placeholder/i);
+}
+assert.match(privacy,/Limited Use requirements/);
+assert.match(privacy,/Disconnecting does not automatically delete/);
+assert.match(privacy,/general-purpose AI or machine-learning models/);
+assert.match(privacy,/myaccount.google.com\/connections/);

@@ -131,7 +131,7 @@ h3 { font-size:1.25rem;line-height:1.35;letter-spacing:-.02em; }
 .site-footer { display:flex;align-items:center;justify-content:space-between;gap:30px;padding-block:38px; }
 .site-footer .brand { font-size:1.3rem; }
 .site-footer p { font-size:.925rem;color:var(--muted); }
-.site-footer>div { display:flex;gap:22px;font-size:.875rem; }
+.site-footer>div { display:flex;flex-wrap:wrap;gap:14px 22px;font-size:.875rem; }
 .credits { color:var(--muted);font-size:.8125rem;line-height:1.7;padding-bottom:30px; }
 .document-hero { padding-block:64px 60px; }
 .document-hero h1 { max-width:1000px; }
@@ -145,7 +145,7 @@ h3 { font-size:1.25rem;line-height:1.35;letter-spacing:-.02em; }
 .document-body h2 { font-size:2rem;margin-bottom:25px; }
 .document-body p { font-size:1.075rem;color:var(--muted); }
 .document-body p+p { margin-top:18px; }
-.document-body a { color:var(--blue); }
+.document-body a { color:var(--blue);overflow-wrap:anywhere; }
 .document-body .design-status { display:inline-block;font-size:.875rem;line-height:1.5;color:#40586b;background:#e9eff4;padding:8px 12px;border-radius:5px;margin-bottom:20px; }
 .brain-layers { width:100%;border-collapse:collapse;table-layout:fixed;margin-block:28px;line-height:1.6;font-size:1rem; }
 .brain-layers th,.brain-layers td { border-bottom:1px solid var(--line);padding:15px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere; }

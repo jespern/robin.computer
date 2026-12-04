@@ -15,6 +15,8 @@ The current product app icon and locally stored provider marks are reused.
 - `/architecture/`: processes, Postgres state/graph/search, model boundaries,
   approvals, event-driven work, recovery and external services.
 - `/addons/`: presentation of the existing signed catalog snapshot.
+- `/privacy/` and `/terms/`: public policies for Robin, including the Google connector.
+  See [OAuth submission notes](docs/google-oauth.md) before submitting to Google.
 
 The reference date is 2 December 2026. See [content review](docs/content-review.md)
 for checked claims and important restrictions: mail execution remains dry-run,
@@ -52,7 +54,7 @@ node scripts/catalog-page.mjs
 
 That renderer reads the published JSON only, never signs it, and does not
 change its bytes or signature. `scripts/site-chrome.json` supplies the shared
-header/footer; keep the two static main pages' chrome consistent with it.
+header/footer; keep the static pages' chrome consistent with it.
 Provider source credits/digests are under `assets/providers/`.
 
 ## Preview and checks

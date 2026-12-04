@@ -128,3 +128,15 @@ model ran the whole workflow. The existing status and travel-preview
 labels retain the boundary for parked flight monitoring and background
 research. Public positioning now addresses future customers, with early
 access to follow, without claiming public availability today.
+
+## Privacy and terms — 4 December 2026
+
+Added public Privacy Policy and Terms of Service pages for the Google connector.
+The operator/contact were explicitly confirmed by the owner. Disclosures cover
+Gmail/Calendar data, actual scope categories, external AI/tool processing,
+Limited Use and no general-purpose training, retention and backups, revocation
+versus deletion, data rights, self-hosted responsibilities and GitHub Pages.
+There is no blanket local-only, encryption, automatic deletion or Google approval
+claim. See [OAuth submission notes](google-oauth.md) for official sources and
+unverified production prerequisites. This edit does not change app behaviour,
+permissions or provider account settings.

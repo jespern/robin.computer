@@ -109,7 +109,7 @@ try {
   }
   async function key(key,code=key){await call('Input.dispatchKeyEvent',{type:'keyDown',key,code});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code});}
   async function waitFor(expression){return evaluate(`new Promise((resolve,reject)=>{const check=()=>{if((${expression})){cleanup();resolve(true)}};const ob=new MutationObserver(check),timer=setTimeout(()=>{cleanup();reject(Error('UI condition deadline'))},5000);function cleanup(){clearTimeout(timer);ob.disconnect()}ob.observe(document,{subtree:true,attributes:true,childList:true,characterData:true});check()})`);}
-  for(const path of ['/','/architecture/','/addons/']){
+  for(const path of ['/','/architecture/','/addons/','/privacy/','/terms/']){
     for(const width of [320,390,768,1024,1440,1920]){
       const mobile=width<600;
       await call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile});
@@ -200,7 +200,7 @@ try {
     }
   }
   await call('Emulation.setScriptExecutionDisabled',{value:true});
-  for(const path of ['/','/architecture/','/addons/']){
+  for(const path of ['/','/architecture/','/addons/','/privacy/','/terms/']){
     await navigate(path);
     assert.equal(await evaluate(`document.querySelector('h1').textContent.trim().length>0`),true,'not readable without JS');
     assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display!=='none'`),true,'navigation hidden without JS');
@@ -213,7 +213,7 @@ try {
   await waitFor(`document.querySelector('.gallery-play').hidden && !document.querySelector('[data-gallery]').classList.contains('is-playing')`);
   assert.deepEqual(errors,[],'browser exceptions');assert.deepEqual(failedRequests,[],'failed assets');
   assert.deepEqual(requests.filter(url=>/^https?:/.test(url)&&new URL(url).origin!==base),[],'external resource request');
-  console.log('Chrome passed: all 3 pages at 6 widths; actual UI assets; gallery tabs, keyboard, swipe, automatic progression and pause; menu, contrast, reduced motion, no-JS cards/navigation and no remote resources.');
+  console.log('Chrome passed: all 5 pages at 6 widths; actual UI assets; gallery tabs, keyboard, swipe, automatic progression and pause; menu, contrast, reduced motion, no-JS cards/navigation and no remote resources.');
   console.log('Screenshots: '+artifacts);
 } finally {
   if (browser) {

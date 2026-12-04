@@ -41,6 +41,28 @@ shows only real interface elements. The graph image is the real GraphView
 over the synthetic preview data (`assets/screens/provenance.json`). The
 earlier captures and scenario gallery are no longer on the home page.
 
+## Open source, Cortex and captures — 4 December 2026
+
+- Open source: on the owner's word ("pretend it's open source now"), the trust
+  and access sections say the code *is* open source on GitHub.
+- Architecture → Cortex now describes Brain v2 as live (SPEC D106 and D109,
+  `deploy/brain-v2-design-note.md`, HANDOVER 4 December; Robin main
+  `b15d458cc`): three input rings, per-thread distillation with code dropping
+  links, phone and card numbers and credential shapes, two separate nightly
+  dreams (only the owner-reflection dream changes instincts; the world dream
+  has a few read-only lookups), naps, `/dream`, the Dreams view, the brain pack
+  for chat and background work, and the clean consumers (mail triage, loop
+  settlement, inbound calls) that never read learned memory. The private
+  GitHub backup and calendar `auto_notify` are described as off until the
+  owner sets them up. The earlier claims that outbound calls get an approved
+  brief and that personal sessions exclude work memory were dropped: chat
+  turns are still context-unknown and read all lines.
+- State and memory: the pgvector/semantic-search sentence is replaced; D105
+  removed semantic search and embeddings.
+- The SPA captures, scenario gallery images and `scripts/capture` are removed;
+  only the graph image remains, with its provenance. The sections below
+  describe those captures historically.
+
 ## Interface captures
 
 The homepage now shows the actual current SPA, including its compact desktop

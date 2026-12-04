@@ -4,13 +4,17 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="theme-color" content="#0A0D13"><meta name="description" content="How Robin separates sources, model sessions, durable Postgres state and approved actions. Current architecture and its limits.">
  <meta property="og:title" content="Architecture — Robin"><meta property="og:description" content="How Robin separates sources, model sessions, durable Postgres state and approved actions. Current architecture and its limits."><meta property="og:type" content="website">
- <title>Architecture — Robin</title><link rel="icon" href="/assets/robin-app.png" type="image/png"><link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/source-serif-4-600-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css?v=20261204-2">
+ <title>Architecture — Robin</title><link rel="icon" href="/assets/robin-app.png" type="image/png"><link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/source-serif-4-600-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css?v=20261204-3">
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="top wrap">
  <a class="wordmark" href="/" aria-label="Robin home">Robin<span aria-hidden="true"></span></a>
  <nav id="site-nav" aria-label="Main navigation">
   <a href="/#brain">How it thinks</a><a href="/#graph">The graph</a><a href="/#integrations">Integrations</a><a href="/#tools">What it can do</a><a href="/#security">Security</a><a href="/#trust">Trust</a><a class="nav-cta" href="/#access">Let us host your Robin</a>
  </nav>
+ <details class="menu">
+  <summary aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="menu-open" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-close" d="M6 6l12 12M18 6L6 18"/></svg></summary>
+  <nav aria-label="Main navigation"><a href="/#brain">How it thinks</a><a href="/#graph">The graph</a><a href="/#integrations">Integrations</a><a href="/#tools">What it can do</a><a href="/#security">Security</a><a href="/#trust">Trust</a><a class="nav-cta" href="/#access">Let us host your Robin</a></nav>
+ </details>
 </header>
 <main id="main">
 <section class="document-hero wrap"><p class="eyebrow">Architecture</p><h1>How Robin stores context and controls what it can do</h1><p class="lead">Robin combines models with ordinary software boundaries: separate processes, database grants, network rules and an approval gate. The model helps interpret information; it does not define its own permissions.</p><p class="document-meta">Implementation and agreed designs · 4 December 2026</p></section>

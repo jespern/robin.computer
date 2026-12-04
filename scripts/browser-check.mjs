@@ -119,6 +119,16 @@ try {
       assert.equal(await evaluate(`Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>a.hash===''||!!document.getElementById(a.hash.slice(1)))`),true,`${path}: broken section anchor`);
       assert.deepEqual(await evaluate(contrastCheck),[],`${path}: contrast below WCAG AA at ${width}px`);
       if(path==='/'){
+        // Phones get the menu button; it opens a full-width panel of the same links.
+        const phone=width<=760;
+        assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display==='none'`),phone,'inline navigation at the wrong width');
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.menu')).display!=='none'`),phone,'menu button at the wrong width');
+        if(phone){
+          await evaluate(`document.querySelector('.menu summary').click()`);
+          assert.equal(await evaluate(`(()=>{const n=document.querySelector('.menu nav');const r=n.getBoundingClientRect();return n.querySelectorAll('a').length===7&&r.width>=innerWidth-1&&r.height>0})()`),true,'phone menu not full width');
+          if(width===390){const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-menu.png`),Buffer.from(shot.data,'base64'));}
+          await evaluate(`document.querySelector('.menu').open=false`);
+        }
         assert.equal(await evaluate(`document.fonts.check('600 48px "Source Serif 4"')&&document.fonts.check('400 17px Inter')`),true,'self-hosted fonts missing');
         if(width>760){
           // Hovering or focusing a brain part shows its tooltip; leaving hides it.
@@ -170,7 +180,7 @@ try {
   for(const path of ['/','/architecture/','/addons/','/privacy/','/terms/']){
     await navigate(path);
     assert.equal(await evaluate(`document.querySelector('h1').textContent.trim().length>0`),true,'not readable without JS');
-    assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display!=='none'`),true,'navigation hidden without JS');
+    assert.equal(await evaluate(`[document.getElementById('site-nav'),document.querySelector('.menu')].some(n=>getComputedStyle(n).display!=='none')`),true,'navigation hidden without JS');
   }
   await call('Emulation.setScriptExecutionDisabled',{value:false});
   await navigate('/');

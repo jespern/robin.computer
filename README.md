@@ -8,17 +8,18 @@ The current product app icon and locally stored provider marks are reused.
 
 ## Content
 
-- `/`: current product, an unsolicited travel-workflow preview in the actual Chat interface, a
-  real Graph view centred on You, a gallery
-  of real eight advanced scenario cards with synthetic data, sources,
-  follow-through, permissions and explicit implementation status.
+- `/`: the landing page from the owner's December design: a drawn chat view,
+  loops and matters, the brain map (hover or focus a part; a list on phones),
+  the Graph view, integrations with provider marks, tools, security, trust and
+  early hosting access. Its own stylesheet is `assets/home.css`; the other
+  pages still use `assets/site.css`.
 - `/architecture/`: processes, Postgres state/graph/search, model boundaries,
   approvals, event-driven work, recovery and external services.
 - `/addons/`: presentation of the existing signed catalog snapshot.
 - `/privacy/` and `/terms/`: public policies for Robin, including the Google connector.
   See [OAuth submission notes](docs/google-oauth.md) before submitting to Google.
 
-The reference date is 2 December 2026. See [content review](docs/content-review.md)
+The home page's reference date is 4 December 2026, the other pages' 2 December. See [content review](docs/content-review.md)
 for checked claims and important restrictions: mail execution remains dry-run,
 order/speaker matching is shadow, semantic search is off and live flight
 tracking is parked. Do not silently turn a planned capability into a claim.
@@ -28,11 +29,9 @@ Never use private account details or private app addresses on this site.
 See [capture instructions](scripts/capture/README.md) and
 `assets/screens/provenance.json` for the pinned app version and method.
 
-The gallery advances every eight seconds while visible. Hover pauses it;
-choosing a tab, swiping, using Previous/Next or focusing a control stops it
-until Play. Reduced motion disables automatic playback. Without JavaScript,
-all examples remain visible. Screenshots preserve UI fidelity without
-pretending the public site is connected to a working assistant.
+The home page needs no JavaScript. Inter and Source Serif 4 are served from
+`assets/fonts` (SIL Open Font License, texts alongside), so visitors make no
+font-service request.
 
 ## Signed add-on catalog
 

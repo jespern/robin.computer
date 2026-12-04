@@ -6,6 +6,41 @@ confirmation. Product source remains authoritative; this document records
 which public claims were checked. No real mail, people, account details,
 private app addresses or deployment secrets are used in the illustrations.
 
+## Home page redesign — 4 December 2026
+
+The home page follows the owner's landing-page design. Every claim was
+checked against Robin main `b15d458cc` (SPEC, HANDOVER, OPERATIONS and design
+notes); nothing on the running instance was read. Changes from the design's
+copy, each to stay within what is live:
+
+- No links to `jespern/robin`: the repository is private. The page says the
+  code *will* be open source.
+- Hero: Robin offers to call the restaurant instead of having called (calls
+  need approval), and the delay comes from an airline email (flight tracking
+  is parked; flights from booking mail are live).
+- Act with Undo is "first up": the calendar initiative path ships switched off.
+- Research runs when asked; an errand's last click waits for approval (D28,
+  D37). Distillation drops facts carrying links, phone or card numbers or
+  credential shapes (brain v2 design note).
+- Hosting: "soon", described by the actual plan (dedicated server, TPM-sealed
+  disks, Tailscale, passkey unlock), not a confidential VM. Self-hosting is
+  macOS today, Linux next. Backups: archives encrypted, not every backup.
+- Reading and writing: readers are read-only; only the actor writes, every
+  send approved (mail sending is still off). The kill switch stops actions,
+  not reading. No erase-everything claim; mail is never permanently deleted.
+- Marketplace: the signed add-on directory exists; the open marketplace is next.
+- The thalamus routes to the digest; nothing is dropped (I9).
+
+Confirmed as live: all nine integrations, per-connection containers with
+network rules and limits, naps and two nightly dreams, plain-text sourced
+memory with Forget, verdict labels, the security parts, Suture supervision,
+local logs and approval-gated sends.
+
+The hero chat view is drawn, not a capture: it is labelled as an image and
+shows only real interface elements. The graph image is the real GraphView
+over the synthetic preview data (`assets/screens/provenance.json`). The
+earlier captures and scenario gallery are no longer on the home page.
+
 ## Interface captures
 
 The homepage now shows the actual current SPA, including its compact desktop

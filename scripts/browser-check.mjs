@@ -10,7 +10,6 @@ import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const examples=JSON.parse(await readFile(join(root,'scripts/capture/scenarios.json'),'utf8')).map(s=>s.id);
 const chrome = process.env.ROBIN_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const artifacts = resolve(process.env.ROBIN_SCREENSHOTS || join(tmpdir(), 'robin-landing-screenshots'));
 const profile = await mkdtemp(join(tmpdir(), 'robin-landing-chrome-'));
@@ -20,7 +19,7 @@ const server = createServer(async (req, res) => {
   if (!path.startsWith(root + '/')) { res.writeHead(404).end(); return; }
   try {
     const bytes = await readFile(path);
-    const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
+    const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2' };
     res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream' }).end(bytes);
   } catch { res.writeHead(404).end(); }
 });
@@ -116,64 +115,32 @@ try {
       await navigate(path);
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${path}: horizontal overflow at ${width}px`);
       assert.equal(await evaluate(`document.querySelectorAll('h1').length`),1,`${path}: missing/duplicate main heading`);
-      assert.equal(await evaluate(`Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)`),true,`${path}: local image failure`);
+      assert.equal(await evaluate(`Promise.all(Array.from(document.images).map(i=>{i.loading='eager';return i.decode().then(()=>i.naturalWidth>0,()=>false)})).then(r=>r.every(Boolean))`),true,`${path}: local image failure`);
       assert.equal(await evaluate(`Array.from(document.querySelectorAll('a[href^="#"]')).every(a=>a.hash===''||!!document.getElementById(a.hash.slice(1)))`),true,`${path}: broken section anchor`);
       assert.deepEqual(await evaluate(contrastCheck),[],`${path}: contrast below WCAG AA at ${width}px`);
       if(path==='/'){
-        for(const name of [...examples.slice(1),examples[0]]){
-          await tap(`[data-panel="${name}"]`,mobile);
-          assert.equal(await evaluate(`document.querySelector('[role="tab"][aria-selected="true"]').dataset.panel`),name);
-          assert.equal(await evaluate(`document.querySelectorAll('[role="tabpanel"]:not([hidden])').length`),1);
-          assert.equal(await evaluate(`document.getElementById('panel-${name}').hidden`),false);
-        }
-        await key('ArrowRight');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'suppliers','arrow key did not move tabs');
-        assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'suppliers');
-        await key('End');assert.equal(await evaluate(`document.activeElement.dataset.panel`),'warranty');
-        await tap('[data-step="1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'trip','Next did not wrap');
-        await tap('[data-step="-1"]',mobile);assert.equal(await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`),'warranty','Previous did not wrap');
-        assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'manual interaction did not pause');
-        if(mobile){
-          await tap('[data-panel="trip"]',true);
-          const point=await evaluate(`(()=>{const r=document.querySelector('.gallery-stage').getBoundingClientRect();return{x:r.x+r.width*.8,y:r.y+70,end:r.x+r.width*.2}})()`);
-          await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
-          await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.end,y:point.y}]});
-          await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-          await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel==='suppliers'`);
-        }
-        await tap('.gallery-play',mobile);
-        await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
-        if(!mobile){
-          const point=await evaluate(`(()=>{const r=document.querySelector('.gallery-stage').getBoundingClientRect();return{x:r.x+30,y:r.y+30}})()`);
-          await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
-          await waitFor(`!document.querySelector('[data-gallery]').classList.contains('is-playing')`);
-          await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
-          await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
-        }
-        await evaluate(`window.scrollTo({top:0,behavior:'instant'})`);
-        await waitFor(`!document.querySelector('[data-gallery]').classList.contains('is-playing')`);
-        await evaluate(`document.querySelector('.gallery-stage').scrollIntoView({block:'center',behavior:'instant'})`);
-        await waitFor(`document.querySelector('[data-gallery]').classList.contains('is-playing')`);
-        const before=await evaluate(`document.querySelector('[aria-selected="true"]').dataset.panel`);
-        // Finish a real CSS animation, exercising its event without a sleep.
-        await evaluate(`document.querySelector('.gallery-progress span').getAnimations()[0].finish()`);
-        await waitFor(`document.querySelector('[aria-selected="true"]').dataset.panel!==${JSON.stringify(before)}`);
-        await tap('.gallery-play',mobile);
-        assert.equal(await evaluate(`document.querySelector('[data-gallery]').classList.contains('is-playing')`),false,'Pause did not stop cycling');
-        await tap('[data-panel="trip"]',mobile);
-        if([390,1440].includes(width)){
-          for(const name of examples){
-            await tap(`[data-panel="${name}"]`,mobile);
-            await evaluate(`document.querySelector('[data-gallery]').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
-            const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-gallery-${name}.png`),Buffer.from(shot.data,'base64'));
+        assert.equal(await evaluate(`document.fonts.check('600 48px "Source Serif 4"')&&document.fonts.check('400 17px Inter')`),true,'self-hosted fonts missing');
+        if(width>760){
+          // Hovering or focusing a brain part shows its tooltip; leaving hides it.
+          for(const part of ['pfc','neo','thal','hip','bg','sen']){
+            const p=await evaluate(`(()=>{const b=document.querySelector('.part-${part} button');b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+            await call('Input.dispatchMouseEvent',{type:'mouseMoved',...p});
+            assert.equal(await evaluate(`getComputedStyle(document.getElementById('tip-${part}')).display`),'flex','tooltip hidden on hover: '+part);
+            assert.equal(await evaluate(`document.querySelectorAll('.tip').length-[...document.querySelectorAll('.tip')].filter(t=>getComputedStyle(t).display==='none').length`),1,'more than one tooltip');
           }
-          await evaluate(`document.getElementById('graph').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
-          const graphShot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-graph-section.png`),Buffer.from(graphShot.data,'base64'));
+          await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+          assert.equal(await evaluate(`[...document.querySelectorAll('.tip')].every(t=>getComputedStyle(t).display==='none')`),true,'tooltip stayed open');
+          await evaluate(`document.querySelector('.part-hip button').focus({focusVisible:true})`);await key('Tab');
+          assert.equal(await evaluate(`getComputedStyle(document.getElementById('tip-bg')).display`),'flex','tooltip hidden on keyboard focus');
+        }else{
+          assert.equal(await evaluate(`[...document.querySelectorAll('.tip')].every(t=>getComputedStyle(t).display!=='none')`),true,'brain texts hidden on a phone');
         }
-        if(mobile){
-          await tap('.menu-toggle',true);assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'true');
-          await key('Escape');assert.equal(await evaluate(`document.activeElement.classList.contains('menu-toggle')`),true);
-          await tap('.menu-toggle',true);await tap('#site-nav a[href="/#product"]',true);
-          assert.equal(await evaluate(`document.querySelector('.menu-toggle').getAttribute('aria-expanded')`),'false','menu remains open after selection');
+        assert.equal(await evaluate(`[...document.querySelectorAll('.part button')].every(b=>b.getAttribute('aria-describedby')&&document.getElementById(b.getAttribute('aria-describedby')))`),true,'brain part without description');
+        if([390,1440].includes(width)){
+          for(const id of ['brain','graph','integrations']){
+            await evaluate(`document.getElementById('${id}').scrollIntoView({block:'start',behavior:'instant'});new Promise(requestAnimationFrame)`);
+            const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`${width}-${id}.png`),Buffer.from(shot.data,'base64'));
+          }
         }
       }
       if(path==='/addons/'){
@@ -204,16 +171,14 @@ try {
     await navigate(path);
     assert.equal(await evaluate(`document.querySelector('h1').textContent.trim().length>0`),true,'not readable without JS');
     assert.equal(await evaluate(`getComputedStyle(document.getElementById('site-nav')).display!=='none'`),true,'navigation hidden without JS');
-    if(path==='/')assert.equal(await evaluate(`getComputedStyle(document.getElementById('panel-warranty')).display!=='none'`),true,'card examples hidden without JS');
   }
   await call('Emulation.setScriptExecutionDisabled',{value:false});
   await navigate('/');
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   assert.equal(await evaluate(`getComputedStyle(document.documentElement).scrollBehavior`),'auto');
-  await waitFor(`document.querySelector('.gallery-play').hidden && !document.querySelector('[data-gallery]').classList.contains('is-playing')`);
   assert.deepEqual(errors,[],'browser exceptions');assert.deepEqual(failedRequests,[],'failed assets');
   assert.deepEqual(requests.filter(url=>/^https?:/.test(url)&&new URL(url).origin!==base),[],'external resource request');
-  console.log('Chrome passed: all 5 pages at 6 widths; actual UI assets; gallery tabs, keyboard, swipe, automatic progression and pause; menu, contrast, reduced motion, no-JS cards/navigation and no remote resources.');
+  console.log('Chrome passed: all 5 pages at 6 widths; self-hosted fonts; brain tooltips by hover and keyboard, phone list; contrast, reduced motion, no-JS navigation and no remote resources.');
   console.log('Screenshots: '+artifacts);
 } finally {
   if (browser) {

@@ -38,5 +38,26 @@
     "source": "https://static.whatsapp.net/rsrc.php/yI/r/EoOh62-jiPS.webp",
     "bytes": 2820,
     "sha256": "cf032befd6c1f824beea996cdbeefb94ae160650438235e25022b8ae7451444c"
+  },
+  "signal.svg": {
+    "source": "https://signal.org/assets/images/favicon/favicon.svg",
+    "bytes": 2221,
+    "sha256": "a4744092cbff7491cbfcba2b26c7256a52ad56cc0b678d02a86560be8c3d7a15",
+    "fetched": "2026-12-04",
+    "note": "Signal's own vector mark, white; shown unaltered on Signal blue."
+  },
+  "linkedin.png": {
+    "source": "https://static.licdn.com/aero-v1/sc/h/al2o9zrvru7aqj8e1x2rzsrca",
+    "bytes": 1029,
+    "sha256": "f9c2eba9f7b875ddf29db0051d971c91924cc1534d9cd11830d34314e330837f",
+    "fetched": "2026-12-04",
+    "note": "LinkedIn's favicon (ICO linked from linkedin.com); the 64 px frame, converted to PNG without other changes."
+  },
+  "amazon.png": {
+    "source": "https://www.aboutamazon.com/_next/static/media/apple-touch-icon.706b1b87.png",
+    "bytes": 4366,
+    "sha256": "f8184c36ab5439a22007f105d0366f10bbb782ab1d379e38759e452965c18805",
+    "fetched": "2026-12-04",
+    "note": "Amazon's touch icon from its corporate site."
   }
 }

@@ -227,6 +227,14 @@
         361,
         329
       ]
+    },
+    "graph-cartoon.png": {
+      "sha256": "1641b11871b62305c4027bccacdeea622f3b6a74ed0645b99127a4522d9d350b",
+      "pixels": [
+        1398,
+        1012
+      ],
+      "source": "Robin GraphView cartoon painter (main a909bed1, 2 Dec 2026) over the synthetic data in web/src/dev/graph-preview.tsx; no private store. Supplied with the owner's landing-page design, 4 Dec 2026."
     }
   },
   "scenarios": [

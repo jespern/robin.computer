@@ -13,6 +13,6 @@
     "code"
   ],
   "token_endpoint_auth_method": "none",
-  "scope": "urn:ietf:params:jmap:core urn:ietf:params:jmap:mail urn:ietf:params:jmap:submission offline_access",
+  "scope": "urn:ietf:params:oauth:scope:mail offline_access",
   "application_type": "native"
 }

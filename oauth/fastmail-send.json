@@ -1,0 +1,18 @@
+{
+  "client_id": "https://robin.computer/oauth/fastmail-send.json",
+  "client_name": "Robin – Send email",
+  "client_uri": "https://robin.computer/",
+  "redirect_uris": [
+    "http://localhost/link/fastmail"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "scope": "urn:ietf:params:jmap:core urn:ietf:params:jmap:mail urn:ietf:params:jmap:submission offline_access",
+  "application_type": "native"
+}
